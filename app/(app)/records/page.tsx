@@ -1,50 +1,52 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { getServiceRecords } from "@/lib/actions/serviceRecords";
 import { RecordItem } from "@/components/records/record-item";
-import { redirect } from "next/navigation";
+import { ServiceRecordForm } from "@/components/forms/service-record-form";
 import { cookies } from "next/headers";
-import React from "react";
 
-// Client component for add record button with modal
-function AddRecordButton() {
-  const [isOpen, setIsOpen] = React.useState(false);
+export default function RecordsPage() {
+  const [homeId, setHomeId] = useState<string>("");
+  const [records, setRecords] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
 
-  return (
-    <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
-      >
-        Add Record
-      </button>
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-2xl font-serif text-charcoal mb-6">Create Record</h2>
-            <p className="text-warm-gray text-sm mb-4">Record form modal implementation pending</p>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="w-full border-2 border-sage text-sage rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-light transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
+  // Fetch homeId from cookies on mount
+  useEffect(() => {
+    async function fetchHomeId() {
+      try {
+        const cookieStore = await cookies();
+        const activeHomeId = cookieStore.get("homey_active_home")?.value;
+        if (!activeHomeId) {
+          window.location.href = "/homes";
+          return;
+        }
+        setHomeId(activeHomeId);
+      } catch (error) {
+        console.error("Failed to fetch homeId:", error);
+        window.location.href = "/homes";
+      }
+    }
+    fetchHomeId();
+  }, []);
 
-export default async function RecordsPage() {
-  // Fetch active home from cookie
-  const cookieStore = await cookies();
-  const homeId = cookieStore.get("homey_active_home")?.value;
-
-  // Redirect to home selector if no active home (shouldn't happen due to layout guard)
-  if (!homeId) {
-    redirect("/homes");
-  }
-
-  const records = await getServiceRecords(homeId);
+  // Fetch records when homeId changes
+  useEffect(() => {
+    async function fetchRecords() {
+      if (!homeId) return;
+      try {
+        setLoading(true);
+        const fetchedRecords = await getServiceRecords(homeId);
+        setRecords(fetchedRecords);
+      } catch (error) {
+        console.error("Failed to fetch records:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchRecords();
+  }, [homeId]);
 
   // Sort by date descending (newest first) - already sorted by getServiceRecords
   const sortedRecords = [...records].sort((a, b) => {
@@ -65,6 +67,14 @@ export default async function RecordsPage() {
     }
   });
 
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto px-8 py-12">
+        <p className="text-warm-gray text-sm">Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-8 py-12">
       {/* Header */}
@@ -75,7 +85,12 @@ export default async function RecordsPage() {
             Track service history for your home
           </p>
         </div>
-        <AddRecordButton />
+        <button
+          onClick={() => setIsRecordModalOpen(true)}
+          className="bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
+        >
+          Add Record
+        </button>
       </div>
 
       {/* Stats row */}
@@ -114,6 +129,28 @@ export default async function RecordsPage() {
               }}
             />
           ))}
+        </div>
+      )}
+
+      {/* Record Modal */}
+      {isRecordModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsRecordModalOpen(false)}
+        >
+          <div
+            className="bg-cream border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Create Record</h2>
+            <ServiceRecordForm
+              homeId={homeId}
+              onSuccess={() => {
+                setIsRecordModalOpen(false);
+                window.location.href = "/records"; // Force revalidation
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
