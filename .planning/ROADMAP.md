@@ -29,7 +29,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can log out from any page and is redirected to the login screen
   4. Auth pages (login, signup) use the centered card layout with the correct Homey color palette and typography
   5. Database migrations run automatically on startup; `drizzle-kit push` is never used in any startup script
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Project init, Docker Compose, Drizzle infrastructure, design system tokens
+- [ ] 01-02-PLAN.md — Better Auth configuration, schema generation, route handler, middleware
+- [ ] 01-03-PLAN.md — Auth page UI (login, signup, welcome page) with Homey visual language
 **UI hint**: yes
 
 ### Phase 2: Home Management
@@ -78,7 +82,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/3 | Planning complete | - |
 | 2. Home Management | 0/? | Not started | - |
 | 3. Core Domain | 0/? | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
