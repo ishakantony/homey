@@ -59,16 +59,21 @@ Plans:
 **Requirements**: TASK-01, TASK-02, TASK-03, TASK-04, TASK-05, TASK-06, TASK-07, TASK-08, TASK-09, CONT-01, CONT-02, CONT-03, CONT-04, CONT-05, CONT-06, SRVC-01, SRVC-02, SRVC-03, SRVC-04, SRVC-05, SRVC-06
 **Success Criteria** (what must be TRUE):
   1. User can create, edit, and delete maintenance tasks with recurrence (daily/weekly/monthly/yearly/custom); task status (pending/due/overdue) updates automatically based on due date
-  2. Marking a task done resets it to its next occurrence based on the configured frequency; user is optionally prompted to create a pre-filled service record at that moment
+  2. Marking a task done resets it to its next occurrence based on configured frequency; user is optionally prompted to create a pre-filled service record at that moment
   3. User can configure multiple reminders per task (e.g., "3 days before" and "on the day")
   4. User can add, edit, and delete contractors per home — contractor fields include vehicle number and national ID/passport alongside standard contact info; trade is selected from a seeded predefined list
   5. User can create, edit, and delete service records — standalone or linked to a task and/or contractor — and view all service records for a home and from within a contractor's detail page
-**Plans**: 4 plans
+**Plans**: 9 plans
 Plans:
 - [x] 03-01-PLAN.md — Domain schema, Server Actions, and task completion logic with rrule
 - [x] 03-02-PLAN.md — Task, contractor, and service record forms with custom components
 - [x] 03-03-PLAN.md — Tasks page with sections and task detail page
 - [x] 03-04-PLAN.md — Contractors page and detail view, service records page and detail view
+- [ ] 03-05-PLAN.md — Wire home context to all pages and form dropdowns
+- [ ] 03-06-PLAN.md — Replace modal placeholders with actual form components
+- [ ] 03-07-PLAN.md — Wire edit/delete actions for tasks and contractors
+- [ ] 03-08-PLAN.md — Implement TASK-05 service record creation flow
+- [ ] 03-09-PLAN.md — Wire edit/delete actions for service records
 **UI hint**: yes
 
 ### Phase 4: Dashboard, Notifications, and Settings
@@ -93,5 +98,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-04-03 |
 | 2. Home Management | 2/3 | In Progress|  |
-| 3. Core Domain | 0/4 | Not started | - |
+| 3. Core Domain | 4/9 | In Progress|  |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
