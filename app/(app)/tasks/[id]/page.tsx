@@ -1,16 +1,48 @@
-import { getTask } from "@/lib/actions/tasks";
-import { redirect } from "next/navigation";
-import { format, formatDistanceToNow, isPast, isToday, isFuture } from "date-fns";
+"use client";
 
-export default async function TaskDetail({
+import { useState, useEffect } from "react";
+import { getTask, deleteTask } from "@/lib/actions/tasks";
+import { TaskForm } from "@/components/forms/task-form";
+import { format, formatDistanceToNow, isPast, isToday, isFuture } from "date-fns";
+import { cookies } from "next/headers";
+
+export default function TaskDetail({
   params,
 }: {
   params: { id: string };
 }) {
-  const task = await getTask(params.id);
+  const [task, setTask] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
-  if (!task) {
-    redirect("/tasks");
+  // Fetch task on mount
+  useEffect(() => {
+    async function fetchTask() {
+      try {
+        setLoading(true);
+        const fetchedTask = await getTask(params.id);
+        if (!fetchedTask) {
+          window.location.href = "/tasks";
+          return;
+        }
+        setTask(fetchedTask);
+      } catch (error) {
+        console.error("Failed to fetch task:", error);
+        window.location.href = "/tasks";
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchTask();
+  }, [params.id]);
+
+  if (loading || !task) {
+    return (
+      <div className="max-w-3xl mx-auto px-8 py-12">
+        <p className="text-warm-gray text-sm">Loading...</p>
+      </div>
+    );
   }
 
   // Calculate status
@@ -129,21 +161,6 @@ export default async function TaskDetail({
             <p className="text-charcoal text-base">{task.description}</p>
           </div>
         )}
-
-        {/* Mark done button */}
-        {status !== "done" && (
-          <form action={async () => {
-            // TODO: Implement markTaskDone action
-            console.log("Mark task done:", task.id);
-          }}>
-            <button
-              type="submit"
-              className="w-full border-2 border-sage text-sage rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage hover:text-white transition-colors"
-            >
-              Mark as Done
-            </button>
-          </form>
-        )}
       </div>
 
       {/* Reminders section */}
@@ -174,13 +191,75 @@ export default async function TaskDetail({
 
       {/* Actions */}
       <div className="flex gap-3 mt-6">
-        <button className="flex-1 bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors">
+        <button
+          onClick={() => setIsEditModalOpen(true)}
+          className="flex-1 bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
+        >
           Edit Task
         </button>
-        <button className="flex-1 border-2 border-terracotta text-terracotta rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-terracotta-light transition-colors">
+        <button
+          onClick={() => setIsDeleteConfirmOpen(true)}
+          className="flex-1 border-2 border-terracotta text-terracotta rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-terracotta-light transition-colors"
+        >
           Delete Task
         </button>
       </div>
+
+      {/* Edit Modal */}
+      {isEditModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsEditModalOpen(false)}
+        >
+          <div
+            className="bg-cream border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Edit Task</h2>
+            <TaskForm
+              taskId={task.id}
+              homeId={task.homeId || ""}
+              onSuccess={() => {
+                setIsEditModalOpen(false);
+                window.location.href = "/tasks";
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteConfirmOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsDeleteConfirmOpen(false)}
+        >
+          <div
+            className="bg-white border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Delete Task?</h2>
+            <p className="text-warm-gray mb-6">This action cannot be undone.</p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsDeleteConfirmOpen(false)}
+                className="px-4 py-2 border border-sage text-sage rounded hover:bg-sage-light transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  await deleteTask(task.id);
+                  window.location.href = "/tasks";
+                }}
+                className="px-4 py-2 bg-terracotta text-white rounded hover:bg-terracotta-dark transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
