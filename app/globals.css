@@ -32,6 +32,8 @@
   --warm-gray-light: #B5B0A9;
   --white: #FFFFFF;
   --destructive: #C0392B;
+  --sidebar-w: 260px;
+  --topbar-h: 72px;
 }
 
 /* Keyframe animations from mockup */
