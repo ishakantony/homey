@@ -63,7 +63,12 @@ Plans:
   3. User can configure multiple reminders per task (e.g., "3 days before" and "on the day")
   4. User can add, edit, and delete contractors per home — contractor fields include vehicle number and national ID/passport alongside standard contact info; trade is selected from a seeded predefined list
   5. User can create, edit, and delete service records — standalone or linked to a task and/or contractor — and view all service records for a home and from within a contractor's detail page
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 03-01-PLAN.md — Domain schema, Server Actions, and task completion logic with rrule
+- [ ] 03-02-PLAN.md — Task, contractor, and service record forms with custom components
+- [ ] 03-03-PLAN.md — Tasks page with sections and task detail page
+- [ ] 03-04-PLAN.md — Contractors page and detail view, service records page and detail view
 **UI hint**: yes
 
 ### Phase 4: Dashboard, Notifications, and Settings
@@ -88,5 +93,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-04-03 |
 | 2. Home Management | 2/3 | In Progress|  |
-| 3. Core Domain | 0/? | Not started | - |
+| 3. Core Domain | 0/4 | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
