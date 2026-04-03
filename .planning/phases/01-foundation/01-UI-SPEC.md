@@ -107,17 +107,20 @@ Declared values (multiples of 4 only):
 
 ## Typography
 
+Four sizes, two weights. The two body-range sizes from the mockup source (0.88rem subtitle and 0.9rem body) differed by 0.32px — visually identical at render. Both are collapsed to a single `14px` body token.
+
 | Role | Font | Size | Weight | Line Height | Notes |
 |------|------|------|--------|-------------|-------|
-| Body / input text | Plus Jakarta Sans | 14.4px (0.9rem) | 400 | 1.5 | Input value text |
 | Label / small | Plus Jakarta Sans | 12.8px (0.8rem) | 600 | 1.5 | Form labels (`letter-spacing: 0.01em`) |
-| Subtitle / caption | Plus Jakarta Sans | 14.08px (0.88rem) | 400 | 1.5 | Card subtitle, footer links, tagline |
+| Body / input / subtitle / caption | Plus Jakarta Sans | 14px (0.875rem) | 400 | 1.5 | Input text, card subtitle, footer links, tagline, banner text |
 | Card heading | DM Serif Display | 24px (1.5rem) | 400 (serif display) | 1.2 | Card title "Welcome back" |
 | Logo / display | DM Serif Display | 32px (2rem) | 400 (serif display) | 1.0 | Logo wordmark (`letter-spacing: -0.02em`) |
 
 **Font weight contract — two weights only:**
 - Regular: 400 (body, subtitle, display heading)
 - Semibold: 600 (form labels, submit button text, nav links)
+
+**Collapsed token note:** Mockup source used `0.88rem` for subtitle/caption and `0.9rem` for body/input. These differ by 0.32px and are indistinguishable at render. Both map to `14px` (0.875rem). The tagline and submit button text, previously referenced at `15.2px` (0.95rem) in layout and component sections, are also mapped to `14px` — no sixth size is introduced.
 
 Source: Mockup computed sizes (base 16px) cross-checked against `.logo`, `.card-title`, `.form-label`, `.form-input`, `.btn-submit` rules.
 
@@ -165,7 +168,7 @@ Welcome page badge icon: same house icon as login.
 | Border (focus) | `1.5px solid --sage` |
 | Border-radius | 14px |
 | Padding | `0.85rem 1.15rem` (13.6px top/bottom, 18.4px left/right) |
-| Font | Plus Jakarta Sans, 14.4px, weight 400 |
+| Font | Plus Jakarta Sans, 14px, weight 400 |
 | Placeholder color | `--warm-gray-light` |
 | Focus ring | `box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12)` |
 | Transition | `border-color 0.3s, box-shadow 0.3s, background 0.3s` |
@@ -186,7 +189,7 @@ Welcome page badge icon: same house icon as login.
 | Background (default) | `--charcoal` |
 | Background (hover) | `--sage-deep` |
 | Text color | `--cream` |
-| Font | Plus Jakarta Sans, 15.2px (0.95rem), weight 600 |
+| Font | Plus Jakarta Sans, 14px (0.875rem), weight 600 |
 | Padding | `0.9rem 2rem` |
 | Border-radius | 100px (pill) |
 | Box-shadow | `0 4px 20px rgba(45, 52, 54, 0.15)` |
@@ -272,15 +275,15 @@ body (min-height: 100vh, flex center)
   .container (max-width 440px, padding 24px, z-index 1)
     .login-header / .signup-header (text-align center)
       .logo (DM Serif Display 32px)
-      .tagline (Plus Jakarta Sans 15.2px, warm-gray)
+      .tagline (Plus Jakarta Sans 14px, warm-gray)
     AuthCard
       IconBadge
       h1.card-title (DM Serif Display 24px)
-      p.card-subtitle (14.08px, warm-gray)
+      p.card-subtitle (Plus Jakarta Sans 14px, warm-gray)
       form
         FormInput × N
         SubmitButton
-    .footer (text-align center, 14.08px, warm-gray)
+    .footer (text-align center, Plus Jakarta Sans 14px, warm-gray)
 ```
 
 ### Welcome page layout (`/dashboard` placeholder — Phase 1 only)
@@ -288,7 +291,7 @@ body (min-height: 100vh, flex center)
 Uses the same centered card layout as auth pages. Card contains:
 - IconBadge (house icon)
 - Card heading: "Welcome to Homey"
-- Body text: user's email address (Plus Jakarta Sans 14.4px, warm-gray)
+- Body text: user's email address (Plus Jakarta Sans 14px, warm-gray)
 - Logout button (SubmitButton variant — full width, same pill style)
 
 The welcome page applies the full cream background, grain overlay, and background orbs. It is replaced by the real dashboard in Phase 4.
@@ -392,4 +395,5 @@ No third-party component registries. All components are hand-built from the `.re
 
 *Phase: 01-foundation*
 *UI-SPEC created: 2026-04-03*
+*UI-SPEC revised: 2026-04-03 — Typography collapsed from 5 to 4 sizes; 14.08px and 14.4px merged to 14px; 15.2px tagline/button mapped to 14px*
 *Sources: .references/login.html, .references/signup.html, .planning/phases/01-foundation/01-CONTEXT.md, .planning/REQUIREMENTS.md, CLAUDE.md*
