@@ -8,8 +8,8 @@
 ### Authentication
 
 - [ ] **AUTH-01**: User can sign up with email and password (no name fields, no terms checkbox)
-- [ ] **AUTH-02**: User can log in and stay logged in across browser refresh (JWT session)
-- [ ] **AUTH-03**: User can log out from any page
+- [x] **AUTH-02**: User can log in and stay logged in across browser refresh (JWT session)
+- [x] **AUTH-03**: User can log out from any page
 
 ### Home Management
 
@@ -82,7 +82,7 @@
 
 - [x] **INFR-01**: App deploys via Docker Compose (Next.js + PostgreSQL)
 - [x] **INFR-02**: Database migrations run on startup via drizzle-kit migrate (not push)
-- [ ] **INFR-03**: Auth uses Better Auth with JWT session strategy and Drizzle adapter
+- [x] **INFR-03**: Auth uses Better Auth with JWT session strategy and Drizzle adapter
 - [x] **INFR-04**: Trade categories are seeded in the database on first run
 
 ## v2 Requirements
@@ -140,8 +140,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
 | HOME-01 | Phase 2 | Pending |
 | HOME-02 | Phase 2 | Pending |
 | HOME-03 | Phase 2 | Pending |
@@ -187,7 +187,7 @@
 | UI-06 | Phase 2 | Pending |
 | INFR-01 | Phase 1 | Complete |
 | INFR-02 | Phase 1 | Complete |
-| INFR-03 | Phase 1 | Pending |
+| INFR-03 | Phase 1 | Complete |
 | INFR-04 | Phase 1 | Complete |
 
 **Coverage:**
