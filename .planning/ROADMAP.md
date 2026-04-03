@@ -68,7 +68,7 @@ Plans:
 - [x] 03-01-PLAN.md — Domain schema, Server Actions, and task completion logic with rrule
 - [x] 03-02-PLAN.md — Task, contractor, and service record forms with custom components
 - [x] 03-03-PLAN.md — Tasks page with sections and task detail page
-- [ ] 03-04-PLAN.md — Contractors page and detail view, service records page and detail view
+- [x] 03-04-PLAN.md — Contractors page and detail view, service records page and detail view
 **UI hint**: yes
 
 ### Phase 4: Dashboard, Notifications, and Settings

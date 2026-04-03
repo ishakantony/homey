@@ -38,17 +38,17 @@
 - [x] **CONT-02**: Contractors are scoped per home (same contractor at different homes = separate entries)
 - [x] **CONT-03**: Contractor trade is selected from a predefined list seeded in the database
 - [x] **CONT-04**: User can edit a contractor's details
-- [ ] **CONT-05**: User can delete a contractor
-- [ ] **CONT-06**: User can view a contractor's linked service records
+- [x] **CONT-05**: User can delete a contractor
+- [x] **CONT-06**: User can view a contractor's linked service records
 
 ### Service Records
 
 - [x] **SRVC-01**: User can create a service record linked to a task and/or contractor
 - [x] **SRVC-02**: User can create an ad hoc service record (standalone, not linked to a task)
 - [x] **SRVC-03**: Service record has: linked contractor (optional), linked task (optional), cost, date, notes
-- [ ] **SRVC-04**: User can view all service records for the current home
+- [x] **SRVC-04**: User can view all service records for the current home
 - [x] **SRVC-05**: User can edit a service record
-- [ ] **SRVC-06**: User can delete a service record
+- [x] **SRVC-06**: User can delete a service record
 
 ### Dashboard
 
@@ -161,14 +161,14 @@
 | CONT-02 | Phase 3 | Complete |
 | CONT-03 | Phase 3 | Complete |
 | CONT-04 | Phase 3 | Complete |
-| CONT-05 | Phase 3 | Pending |
-| CONT-06 | Phase 3 | Pending |
+| CONT-05 | Phase 3 | Complete |
+| CONT-06 | Phase 3 | Complete |
 | SRVC-01 | Phase 3 | Complete |
 | SRVC-02 | Phase 3 | Complete |
 | SRVC-03 | Phase 3 | Complete |
-| SRVC-04 | Phase 3 | Pending |
+| SRVC-04 | Phase 3 | Complete |
 | SRVC-05 | Phase 3 | Complete |
-| SRVC-06 | Phase 3 | Pending |
+| SRVC-06 | Phase 3 | Complete |
 | DASH-01 | Phase 4 | Pending |
 | DASH-02 | Phase 4 | Pending |
 | DASH-03 | Phase 4 | Pending |
