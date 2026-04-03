@@ -72,18 +72,18 @@
 ### UI & Design
 
 - [ ] **UI-01**: All pages match the design system from HTML reference mockups (.references/)
-- [ ] **UI-02**: Design uses the Homey palette: cream, sage, terracotta, charcoal, warm gray
-- [ ] **UI-03**: Typography: DM Serif Display for headings, Plus Jakarta Sans for body
+- [x] **UI-02**: Design uses the Homey palette: cream, sage, terracotta, charcoal, warm gray
+- [x] **UI-03**: Typography: DM Serif Display for headings, Plus Jakarta Sans for body
 - [ ] **UI-04**: App shell has 260px sidebar navigation with current home context
 - [ ] **UI-05**: Authenticated pages use sidebar layout; auth pages use centered card layout
 - [ ] **UI-06**: Simple list views for tasks, contractors, and service records (no filtering/sorting)
 
 ### Infrastructure
 
-- [ ] **INFR-01**: App deploys via Docker Compose (Next.js + PostgreSQL)
-- [ ] **INFR-02**: Database migrations run on startup via drizzle-kit migrate (not push)
+- [x] **INFR-01**: App deploys via Docker Compose (Next.js + PostgreSQL)
+- [x] **INFR-02**: Database migrations run on startup via drizzle-kit migrate (not push)
 - [ ] **INFR-03**: Auth uses Better Auth with JWT session strategy and Drizzle adapter
-- [ ] **INFR-04**: Trade categories are seeded in the database on first run
+- [x] **INFR-04**: Trade categories are seeded in the database on first run
 
 ## v2 Requirements
 
@@ -180,15 +180,15 @@
 | SETT-01 | Phase 4 | Pending |
 | SETT-02 | Phase 4 | Pending |
 | UI-01 | Phase 2 | Pending |
-| UI-02 | Phase 1 | Pending |
-| UI-03 | Phase 1 | Pending |
+| UI-02 | Phase 1 | Complete |
+| UI-03 | Phase 1 | Complete |
 | UI-04 | Phase 2 | Pending |
 | UI-05 | Phase 1 | Pending |
 | UI-06 | Phase 2 | Pending |
-| INFR-01 | Phase 1 | Pending |
-| INFR-02 | Phase 1 | Pending |
+| INFR-01 | Phase 1 | Complete |
+| INFR-02 | Phase 1 | Complete |
 | INFR-03 | Phase 1 | Pending |
-| INFR-04 | Phase 1 | Pending |
+| INFR-04 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 50 total

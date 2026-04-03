@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. Database migrations run automatically on startup; `drizzle-kit push` is never used in any startup script
 **Plans**: 3 plans
 Plans:
-- [ ] 01-01-PLAN.md — Project init, Docker Compose, Drizzle infrastructure, design system tokens
+- [x] 01-01-PLAN.md — Project init, Docker Compose, Drizzle infrastructure, design system tokens
 - [ ] 01-02-PLAN.md — Better Auth configuration, schema generation, route handler, middleware
 - [ ] 01-03-PLAN.md — Auth page UI (login, signup, welcome page) with Homey visual language
 **UI hint**: yes
@@ -82,7 +82,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Planning complete | - |
+| 1. Foundation | 1/3 | In Progress|  |
 | 2. Home Management | 0/? | Not started | - |
 | 3. Core Domain | 0/? | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |

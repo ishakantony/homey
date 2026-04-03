@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-04-03T13:44:55.286Z"
-last_activity: 2026-04-03 — Roadmap created, all 50 v1 requirements mapped to 4 phases
+status: executing
+stopped_at: Completed 01-foundation-01-01-PLAN.md
+last_updated: "2026-04-03T14:18:23.340Z"
+last_activity: 2026-04-03
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-03)
 
 **Core value:** Overdue and upcoming maintenance tasks are always visible at a glance, so nothing about your home falls through the cracks.
-**Current focus:** Phase 1 — Foundation
+**Current focus:** Phase 01 — foundation
 
 ## Current Position
 
-Phase: 1 of 4 (Foundation)
-Plan: 0 of ? in current phase
-Status: Ready to plan
-Last activity: 2026-04-03 — Roadmap created, all 50 v1 requirements mapped to 4 phases
+Phase: 01 (foundation) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-04-03
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01-foundation P01 | 6 | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,9 @@ Recent decisions affecting current work:
 
 - Auth library is Better Auth 1.5.6 (not NextAuth) — Auth.js team merged into Better Auth in Sept 2025; JWT strategy required for Credentials provider
 - Research flags Phase 1 and Phase 3 as needing `/gsd:research-phase` before implementation (Better Auth config gotchas; rrule API)
+- [Phase 01-foundation]: Tailwind v4 @theme block for design tokens — generates bg-cream, text-sage-deep etc. utilities without tailwind.config.js
+- [Phase 01-foundation]: Programmatic migrate() at startup (not drizzle-kit push) — supports Docker container lifecycle
+- [Phase 01-foundation]: tsconfig paths set to @/* -> ./* since app router is at root, not in src/
 
 ### Pending Todos
 
@@ -74,6 +78,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T13:44:55.271Z
-Stopped at: Phase 1 UI-SPEC approved
-Resume file: .planning/phases/01-foundation/01-UI-SPEC.md
+Last session: 2026-04-03T14:18:23.337Z
+Stopped at: Completed 01-foundation-01-01-PLAN.md
+Resume file: None
