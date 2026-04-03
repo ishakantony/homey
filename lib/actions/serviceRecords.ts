@@ -17,6 +17,27 @@ const serviceRecordSchema = z.object({
   notes: z.string().optional(),
 });
 
+// Helper function to create service record directly with data (used by markTaskDone)
+export async function createServiceRecordDirect(data: {
+  homeId: string;
+  taskId?: string;
+  contractorId?: string;
+  cost?: number;
+  date: string;
+  notes?: string;
+}) {
+  await db.insert(serviceRecords).values({
+    homeId: data.homeId,
+    taskId: data.taskId || null,
+    contractorId: data.contractorId || null,
+    cost: data.cost ? data.cost.toString() : null,
+    date: data.date,
+    notes: data.notes || null,
+  });
+  revalidatePath("/records");
+  revalidatePath("/tasks");
+}
+
 export async function createServiceRecord(prevState: any, formData: FormData) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {

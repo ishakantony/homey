@@ -10,6 +10,7 @@ import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { RRule } from "rrule";
 import { isPast, isToday, isFuture } from "date-fns";
+import { createServiceRecordDirect } from "@/lib/actions/serviceRecords";
 
 const taskSchema = z.object({
   name: z.string().min(1, "Task name is required").max(200, "Name must be 200 characters or less"),
@@ -215,7 +216,11 @@ export async function deleteTask(taskId: string) {
   redirect("/tasks");
 }
 
-export async function markTaskDone(taskId: string) {
+export async function markTaskDone(taskId: string, serviceRecordData?: {
+  contractorId?: string;
+  cost?: number;
+  notes?: string;
+}) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     redirect("/login");
@@ -263,6 +268,19 @@ export async function markTaskDone(taskId: string) {
       updatedAt: new Date(),
     })
     .where(eq(tasks.id, taskId));
+
+  // Create service record if data provided
+  if (serviceRecordData) {
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+    await createServiceRecordDirect({
+      homeId: activeHomeId,
+      taskId: taskId,
+      contractorId: serviceRecordData.contractorId,
+      cost: serviceRecordData.cost,
+      date: today,
+      notes: serviceRecordData.notes || `Task completed: ${task.name}`
+    });
+  }
 
   revalidatePath("/tasks");
   revalidatePath(`/tasks/${taskId}`);
