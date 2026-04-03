@@ -12,13 +12,11 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] User can sign up with email + password (simplified — no name fields, no terms checkbox) — Validated in Phase 1: Foundation
+- [x] User can log in and stay logged in across sessions — Validated in Phase 1: Foundation
+- [x] User can log out from any page — Validated in Phase 1: Foundation
 
 ### Active
-
-- [ ] User can sign up with email + password (simplified — no name fields, no terms checkbox)
-- [ ] User can log in and stay logged in across sessions
-- [ ] User can log out from any page
 - [ ] User can create multiple homes (name, address, type: house/apartment/condo/other)
 - [ ] User is taken to "Create your first home" immediately after signup
 - [ ] User can switch between homes via a dedicated home selector page
@@ -60,7 +58,8 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 
 ## Context
 
-- **Tech stack decided**: Next.js (App Router), PostgreSQL, Drizzle ORM, NextAuth (email + password), plain Tailwind CSS, Docker Compose for deployment
+- **Phase 1 complete**: Infrastructure, auth, and design system shipped — Next.js 16, Docker Compose, Drizzle migrations, Better Auth (email+password), Tailwind v4 design system with Homey tokens
+- **Tech stack decided**: Next.js (App Router), PostgreSQL, Drizzle ORM, Better Auth (email + password), plain Tailwind CSS, Docker Compose for deployment
 - **Design system fully mocked**: 11 HTML reference pages in `.references/` define the exact visual language — cream (#FBF8F3) / sage (#7C9A82) / terracotta (#C67B5C) / charcoal (#2D3436) palette, DM Serif Display for headings, Plus Jakarta Sans for body, grain overlay, floating blurred background shapes, 24px radius cards, 260px sidebar navigation
 - **UI patterns**: Cards with sage-to-terracotta gradient top border, pill buttons (charcoal bg, hover to sage-deep), custom checkboxes/radios, staggered fadeSlideUp animations
 - **Self-hosted**: Docker Compose target, no cloud dependencies, no external auth providers
@@ -80,12 +79,12 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Simplified signup (email + password only) | Faster onboarding, no name fields or terms checkbox needed for self-hosted MVP | -- Pending |
+| Simplified signup (email + password only) | Faster onboarding, no name fields or terms checkbox needed for self-hosted MVP | Validated (Phase 1) |
 | Home selector is a dedicated page, not a dropdown | Full context switch when changing homes, cleaner mental model | -- Pending |
 | Contractors scoped per home, not global | Same contractor at different homes = separate entries, simpler data model | -- Pending |
 | No completion history in MVP | Tasks reset on completion, history tracking deferred to v2 | -- Pending |
-| Predefined trade list seeded in DB | Avoids free-text chaos, extensible via DB without code changes | -- Pending |
-| Docker Compose deployment | Self-hosted requirement, no cloud vendor lock-in | -- Pending |
+| Predefined trade list seeded in DB | Avoids free-text chaos, extensible via DB without code changes | Validated (Phase 1) |
+| Docker Compose deployment | Self-hosted requirement, no cloud vendor lock-in | Validated (Phase 1) |
 
 ## Evolution
 
@@ -105,4 +104,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-03 after initialization*
+*Last updated: 2026-04-03 after Phase 1 completion*
