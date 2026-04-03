@@ -27,7 +27,7 @@
 - [x] **TASK-03**: Task status is auto-calculated: pending, due, overdue (based on due date)
 - [x] **TASK-04**: User can mark a task as done — task resets to next occurrence based on frequency
 - [ ] **TASK-05**: When marking a task done, user can optionally create a service record (contractor, cost, date, notes)
-- [ ] **TASK-06**: User can edit a maintenance task
+- [x] **TASK-06**: User can edit a maintenance task
 - [ ] **TASK-07**: User can delete a maintenance task
 - [x] **TASK-08**: User can configure multiple reminders per task (e.g., "3 days before", "on the day")
 - [ ] **TASK-09**: Tasks are scoped to the currently selected home
@@ -37,7 +37,7 @@
 - [x] **CONT-01**: User can add a contractor to a home (name, phone, email, trade, vehicle number, national ID/passport, notes)
 - [x] **CONT-02**: Contractors are scoped per home (same contractor at different homes = separate entries)
 - [x] **CONT-03**: Contractor trade is selected from a predefined list seeded in the database
-- [ ] **CONT-04**: User can edit a contractor's details
+- [x] **CONT-04**: User can edit a contractor's details
 - [ ] **CONT-05**: User can delete a contractor
 - [ ] **CONT-06**: User can view a contractor's linked service records
 
@@ -47,7 +47,7 @@
 - [x] **SRVC-02**: User can create an ad hoc service record (standalone, not linked to a task)
 - [x] **SRVC-03**: Service record has: linked contractor (optional), linked task (optional), cost, date, notes
 - [ ] **SRVC-04**: User can view all service records for the current home
-- [ ] **SRVC-05**: User can edit a service record
+- [x] **SRVC-05**: User can edit a service record
 - [ ] **SRVC-06**: User can delete a service record
 
 ### Dashboard
@@ -76,7 +76,7 @@
 - [x] **UI-03**: Typography: DM Serif Display for headings, Plus Jakarta Sans for body
 - [x] **UI-04**: App shell has 260px sidebar navigation with current home context
 - [x] **UI-05**: Authenticated pages use sidebar layout; auth pages use centered card layout
-- [ ] **UI-06**: Simple list views for tasks, contractors, and service records (no filtering/sorting)
+- [x] **UI-06**: Simple list views for tasks, contractors, and service records (no filtering/sorting)
 
 ### Infrastructure
 
@@ -153,21 +153,21 @@
 | TASK-03 | Phase 3 | Complete |
 | TASK-04 | Phase 3 | Complete |
 | TASK-05 | Phase 3 | Pending |
-| TASK-06 | Phase 3 | Pending |
+| TASK-06 | Phase 3 | Complete |
 | TASK-07 | Phase 3 | Pending |
 | TASK-08 | Phase 3 | Complete |
 | TASK-09 | Phase 3 | Pending |
 | CONT-01 | Phase 3 | Complete |
 | CONT-02 | Phase 3 | Complete |
 | CONT-03 | Phase 3 | Complete |
-| CONT-04 | Phase 3 | Pending |
+| CONT-04 | Phase 3 | Complete |
 | CONT-05 | Phase 3 | Pending |
 | CONT-06 | Phase 3 | Pending |
 | SRVC-01 | Phase 3 | Complete |
 | SRVC-02 | Phase 3 | Complete |
 | SRVC-03 | Phase 3 | Complete |
 | SRVC-04 | Phase 3 | Pending |
-| SRVC-05 | Phase 3 | Pending |
+| SRVC-05 | Phase 3 | Complete |
 | SRVC-06 | Phase 3 | Pending |
 | DASH-01 | Phase 4 | Pending |
 | DASH-02 | Phase 4 | Pending |
@@ -184,7 +184,7 @@
 | UI-03 | Phase 1 | Complete |
 | UI-04 | Phase 2 | Complete |
 | UI-05 | Phase 1 | Complete |
-| UI-06 | Phase 2 | Pending |
+| UI-06 | Phase 2 | Complete |
 | INFR-01 | Phase 1 | Complete |
 | INFR-02 | Phase 1 | Complete |
 | INFR-03 | Phase 1 | Complete |
