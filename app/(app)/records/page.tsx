@@ -1,30 +1,113 @@
-export default function RecordsPage() {
+import { getServiceRecords } from "@/lib/actions/serviceRecords";
+import { RecordItem } from "@/components/records/record-item";
+import React from "react";
+
+// Client component for add record button with modal
+function AddRecordButton() {
+  const [isOpen, setIsOpen] = React.useState(false);
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-6">
-      <div className="w-12 h-12 rounded-2xl bg-sage-light flex items-center justify-center mb-4">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--sage-deep)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-        </svg>
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className="bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
+      >
+        Add Record
+      </button>
+      {isOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-6">
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Create Record</h2>
+            <p className="text-warm-gray text-sm mb-4">Record form modal implementation pending</p>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="w-full border-2 border-sage text-sage rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-light transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default async function RecordsPage() {
+  // In a real app, we'd get the active home from context
+  // For now, we'll use a placeholder
+  const homeId = "placeholder-home-id";
+  const records = await getServiceRecords(homeId);
+
+  // Sort by date descending (newest first) - already sorted by getServiceRecords
+  const sortedRecords = [...records].sort((a, b) => {
+    const aDate = typeof a.date === "string" ? new Date(a.date) : a.date;
+    const bDate = typeof b.date === "string" ? new Date(b.date) : b.date;
+    return bDate.getTime() - aDate.getTime();
+  });
+
+  // Calculate total cost
+  let totalCost = 0;
+  sortedRecords.forEach((record) => {
+    if (record.cost) {
+      // Remove currency symbol and convert to number
+      const costNum = parseFloat(record.cost.replace(/[^0-9.-]+/g, ""));
+      if (!isNaN(costNum)) {
+        totalCost += costNum;
+      }
+    }
+  });
+
+  return (
+    <div className="max-w-5xl mx-auto px-8 py-12">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-8">
+        <div>
+          <h1 className="text-4xl font-serif text-charcoal mb-2">Service Records</h1>
+          <p className="text-warm-gray text-sm">
+            Track service history for your home
+          </p>
+        </div>
+        <AddRecordButton />
       </div>
-      <h2 className="font-[family-name:var(--font-dm-serif-display)] text-xl text-charcoal mb-1">
-        No records yet
-      </h2>
-      <p className="text-warm-gray text-sm max-w-[280px]">
-        Service records for this home will appear here.
-      </p>
+
+      {/* Stats row */}
+      <div className="flex gap-6 mb-8">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl font-bold text-charcoal">
+            {sortedRecords.length}
+          </span>
+          <span className="text-warm-gray text-sm">records</span>
+        </div>
+        {totalCost > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-2xl font-bold text-charcoal">
+              ${totalCost.toFixed(2)}
+            </span>
+            <span className="text-warm-gray text-sm">total</span>
+          </div>
+        )}
+      </div>
+
+      {/* Records list */}
+      {sortedRecords.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-warm-gray text-sm max-w-[400px] mx-auto">
+            No service records yet. Add your first record to track service history.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-0">
+          {sortedRecords.map((record) => (
+            <RecordItem
+              key={record.id}
+              record={record}
+              onClick={() => {
+                window.location.href = `/records/${record.id}`;
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

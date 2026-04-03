@@ -1,30 +1,95 @@
-export default function ContractorsPage() {
+import { getContractors } from "@/lib/actions/contractors";
+import { ContractorCard } from "@/components/contractors/contractor-card";
+import React from "react";
+
+// Client component for add contractor button with modal
+function AddContractorButton() {
+  const [isOpen, setIsOpen] = React.useState(false);
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-6">
-      <div className="w-12 h-12 rounded-2xl bg-sage-light flex items-center justify-center mb-4">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--sage-deep)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M23 21v-2a4 4 0 00-3-3.87" />
-          <path d="M16 3.13a4 4 0 010 7.75" />
-        </svg>
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className="bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
+      >
+        Add Contractor
+      </button>
+      {isOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-6">
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Create Contractor</h2>
+            <p className="text-warm-gray text-sm mb-4">Contractor form modal implementation pending</p>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="w-full border-2 border-sage text-sage rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-light transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default async function ContractorsPage() {
+  // In a real app, we'd get the active home from context
+  // For now, we'll use a placeholder
+  const homeId = "placeholder-home-id";
+  const contractors = await getContractors(homeId);
+
+  // Sort by createdAt descending
+  const sortedContractors = [...contractors].sort((a, b) => {
+    const aDate = a.createdAt instanceof Date ? a.createdAt.getTime() : new Date(a.createdAt).getTime();
+    const bDate = b.createdAt instanceof Date ? b.createdAt.getTime() : new Date(b.createdAt).getTime();
+    return bDate - aDate;
+  });
+
+  return (
+    <div className="max-w-5xl mx-auto px-8 py-12">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-8">
+        <div>
+          <h1 className="text-4xl font-serif text-charcoal mb-2">Contractors</h1>
+          <p className="text-warm-gray text-sm">
+            Manage contractors who work on your home
+          </p>
+        </div>
+        <AddContractorButton />
       </div>
-      <h2 className="font-[family-name:var(--font-dm-serif-display)] text-xl text-charcoal mb-1">
-        No contractors yet
-      </h2>
-      <p className="text-warm-gray text-sm max-w-[280px]">
-        Contractors for this home will appear here.
-      </p>
+
+      {/* Stats row */}
+      <div className="flex gap-6 mb-8">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl font-bold text-charcoal">
+            {sortedContractors.length}
+          </span>
+          <span className="text-warm-gray text-sm">contractors</span>
+        </div>
+      </div>
+
+      {/* Contractors list */}
+      {sortedContractors.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-warm-gray text-sm max-w-[400px] mx-auto">
+            No contractors yet. Add your first contractor to get started.
+          </p>
+        </div>
+      ) : (
+        // Responsive layout: grid-cols-2 on mobile, grid-cols-1 on desktop per D-13
+        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+          {sortedContractors.map((contractor) => (
+            <ContractorCard
+              key={contractor.id}
+              contractor={contractor}
+              onClick={() => {
+                // Navigate to contractor detail
+                window.location.href = `/contractors/${contractor.id}`;
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
