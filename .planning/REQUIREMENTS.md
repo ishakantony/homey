@@ -14,9 +14,9 @@
 ### Home Management
 
 - [x] **HOME-01**: User can create a home with name, address, and type (house/apartment/condo/other)
-- [ ] **HOME-02**: New user is taken to "Create your first home" immediately after signup
+- [x] **HOME-02**: New user is taken to "Create your first home" immediately after signup
 - [x] **HOME-03**: User can have multiple homes
-- [ ] **HOME-04**: User can switch between homes via a dedicated home selector page (not a dropdown)
+- [x] **HOME-04**: User can switch between homes via a dedicated home selector page (not a dropdown)
 - [x] **HOME-05**: User can edit home details (name, address, type)
 - [x] **HOME-06**: User can delete a home with confirmation dialog (cascading delete of all associated data)
 
@@ -71,10 +71,10 @@
 
 ### UI & Design
 
-- [ ] **UI-01**: All pages match the design system from HTML reference mockups (.references/)
+- [x] **UI-01**: All pages match the design system from HTML reference mockups (.references/)
 - [x] **UI-02**: Design uses the Homey palette: cream, sage, terracotta, charcoal, warm gray
 - [x] **UI-03**: Typography: DM Serif Display for headings, Plus Jakarta Sans for body
-- [ ] **UI-04**: App shell has 260px sidebar navigation with current home context
+- [x] **UI-04**: App shell has 260px sidebar navigation with current home context
 - [x] **UI-05**: Authenticated pages use sidebar layout; auth pages use centered card layout
 - [ ] **UI-06**: Simple list views for tasks, contractors, and service records (no filtering/sorting)
 
@@ -143,9 +143,9 @@
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
 | HOME-01 | Phase 2 | Complete |
-| HOME-02 | Phase 2 | Pending |
+| HOME-02 | Phase 2 | Complete |
 | HOME-03 | Phase 2 | Complete |
-| HOME-04 | Phase 2 | Pending |
+| HOME-04 | Phase 2 | Complete |
 | HOME-05 | Phase 2 | Complete |
 | HOME-06 | Phase 2 | Complete |
 | TASK-01 | Phase 3 | Pending |
@@ -179,10 +179,10 @@
 | NOTF-03 | Phase 4 | Pending |
 | SETT-01 | Phase 4 | Pending |
 | SETT-02 | Phase 4 | Pending |
-| UI-01 | Phase 2 | Pending |
+| UI-01 | Phase 2 | Complete |
 | UI-02 | Phase 1 | Complete |
 | UI-03 | Phase 1 | Complete |
-| UI-04 | Phase 2 | Pending |
+| UI-04 | Phase 2 | Complete |
 | UI-05 | Phase 1 | Complete |
 | UI-06 | Phase 2 | Pending |
 | INFR-01 | Phase 1 | Complete |
