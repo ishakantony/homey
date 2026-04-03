@@ -28,9 +28,9 @@
 - [x] **TASK-04**: User can mark a task as done — task resets to next occurrence based on frequency
 - [ ] **TASK-05**: When marking a task done, user can optionally create a service record (contractor, cost, date, notes)
 - [x] **TASK-06**: User can edit a maintenance task
-- [ ] **TASK-07**: User can delete a maintenance task
+- [x] **TASK-07**: User can delete a maintenance task
 - [x] **TASK-08**: User can configure multiple reminders per task (e.g., "3 days before", "on the day")
-- [ ] **TASK-09**: Tasks are scoped to the currently selected home
+- [x] **TASK-09**: Tasks are scoped to the currently selected home
 
 ### Contractors
 
@@ -154,9 +154,9 @@
 | TASK-04 | Phase 3 | Complete |
 | TASK-05 | Phase 3 | Pending |
 | TASK-06 | Phase 3 | Complete |
-| TASK-07 | Phase 3 | Pending |
+| TASK-07 | Phase 3 | Complete |
 | TASK-08 | Phase 3 | Complete |
-| TASK-09 | Phase 3 | Pending |
+| TASK-09 | Phase 3 | Complete |
 | CONT-01 | Phase 3 | Complete |
 | CONT-02 | Phase 3 | Complete |
 | CONT-03 | Phase 3 | Complete |
