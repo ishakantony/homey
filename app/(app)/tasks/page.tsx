@@ -1,6 +1,8 @@
 import { getTasks } from "@/lib/actions/tasks";
 import { TaskCard, TaskStatus } from "@/components/tasks/task-card";
 import { isPast, isToday, isFuture } from "date-fns";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import React from "react";
 
 // Client component for add task button with modal
@@ -34,9 +36,15 @@ function AddTaskButton() {
 }
 
 export default async function TasksPage() {
-  // In a real app, we'd get the active home from context
-  // For now, we'll use a placeholder
-  const homeId = "placeholder-home-id";
+  // Fetch active home from cookie
+  const cookieStore = await cookies();
+  const homeId = cookieStore.get("homey_active_home")?.value;
+
+  // Redirect to home selector if no active home (shouldn't happen due to layout guard)
+  if (!homeId) {
+    redirect("/homes");
+  }
+
   const tasks = await getTasks(homeId);
 
   // Calculate status for each task

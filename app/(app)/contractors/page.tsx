@@ -1,5 +1,7 @@
 import { getContractors } from "@/lib/actions/contractors";
 import { ContractorCard } from "@/components/contractors/contractor-card";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import React from "react";
 
 // Client component for add contractor button with modal
@@ -33,9 +35,15 @@ function AddContractorButton() {
 }
 
 export default async function ContractorsPage() {
-  // In a real app, we'd get the active home from context
-  // For now, we'll use a placeholder
-  const homeId = "placeholder-home-id";
+  // Fetch active home from cookie
+  const cookieStore = await cookies();
+  const homeId = cookieStore.get("homey_active_home")?.value;
+
+  // Redirect to home selector if no active home (shouldn't happen due to layout guard)
+  if (!homeId) {
+    redirect("/homes");
+  }
+
   const contractors = await getContractors(homeId);
 
   // Sort by createdAt descending

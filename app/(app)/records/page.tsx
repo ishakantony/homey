@@ -1,5 +1,7 @@
 import { getServiceRecords } from "@/lib/actions/serviceRecords";
 import { RecordItem } from "@/components/records/record-item";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import React from "react";
 
 // Client component for add record button with modal
@@ -33,9 +35,15 @@ function AddRecordButton() {
 }
 
 export default async function RecordsPage() {
-  // In a real app, we'd get the active home from context
-  // For now, we'll use a placeholder
-  const homeId = "placeholder-home-id";
+  // Fetch active home from cookie
+  const cookieStore = await cookies();
+  const homeId = cookieStore.get("homey_active_home")?.value;
+
+  // Redirect to home selector if no active home (shouldn't happen due to layout guard)
+  if (!homeId) {
+    redirect("/homes");
+  }
+
   const records = await getServiceRecords(homeId);
 
   // Sort by date descending (newest first) - already sorted by getServiceRecords
