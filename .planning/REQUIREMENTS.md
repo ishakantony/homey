@@ -13,12 +13,12 @@
 
 ### Home Management
 
-- [ ] **HOME-01**: User can create a home with name, address, and type (house/apartment/condo/other)
+- [x] **HOME-01**: User can create a home with name, address, and type (house/apartment/condo/other)
 - [ ] **HOME-02**: New user is taken to "Create your first home" immediately after signup
-- [ ] **HOME-03**: User can have multiple homes
+- [x] **HOME-03**: User can have multiple homes
 - [ ] **HOME-04**: User can switch between homes via a dedicated home selector page (not a dropdown)
-- [ ] **HOME-05**: User can edit home details (name, address, type)
-- [ ] **HOME-06**: User can delete a home with confirmation dialog (cascading delete of all associated data)
+- [x] **HOME-05**: User can edit home details (name, address, type)
+- [x] **HOME-06**: User can delete a home with confirmation dialog (cascading delete of all associated data)
 
 ### Maintenance Tasks
 
@@ -142,12 +142,12 @@
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
-| HOME-01 | Phase 2 | Pending |
+| HOME-01 | Phase 2 | Complete |
 | HOME-02 | Phase 2 | Pending |
-| HOME-03 | Phase 2 | Pending |
+| HOME-03 | Phase 2 | Complete |
 | HOME-04 | Phase 2 | Pending |
-| HOME-05 | Phase 2 | Pending |
-| HOME-06 | Phase 2 | Pending |
+| HOME-05 | Phase 2 | Complete |
+| HOME-06 | Phase 2 | Complete |
 | TASK-01 | Phase 3 | Pending |
 | TASK-02 | Phase 3 | Pending |
 | TASK-03 | Phase 3 | Pending |

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Phase 2 context gathered
-last_updated: "2026-04-03T14:53:00.279Z"
+stopped_at: Completed 02-home-management-01-PLAN.md
+last_updated: "2026-04-03T15:20:45.327Z"
 last_activity: 2026-04-03
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 3
+  total_plans: 6
   completed_plans: 3
   percent: 0
 ---
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-foundation P01 | 6 | 2 tasks | 16 files |
 | Phase 01-foundation P02 | 15 | 2 tasks | 7 files |
 | Phase 01-foundation P03 | 30 | 3 tasks | 8 files |
+| Phase 02-home-management P01 | 15 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,9 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: proxy.ts used instead of middleware.ts — Next.js 16.2 deprecated middleware convention in favor of proxy
 - [Phase 01-foundation]: Better Auth auth-schema.ts created manually (CLI produced no output); matches 1.5.6 expected table structure
 - [Phase 01-foundation]: dotenv added to load .env in migration scripts — Next.js auto-loads .env but Node.js tsx scripts do not
+- [Phase 02-home-management]: userId in homes table is text() not uuid() to match Better Auth user.id type
+- [Phase 02-home-management]: Active home tracked via httpOnly cookie homey_active_home (source of truth) + DB lastUsedAt (secondary signal)
+- [Phase 02-home-management]: Authenticated users redirected to /select-home (not /dashboard) on auth page access (D-05)
 
 ### Pending Todos
 
@@ -83,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T14:53:00.266Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-home-management/02-CONTEXT.md
+Last session: 2026-04-03T15:20:45.325Z
+Stopped at: Completed 02-home-management-01-PLAN.md
+Resume file: None

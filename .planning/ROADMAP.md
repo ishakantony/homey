@@ -87,6 +87,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-04-03 |
-| 2. Home Management | 0/3 | Not started | - |
+| 2. Home Management | 0/3 | Planned    |  |
 | 3. Core Domain | 0/? | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
