@@ -139,62 +139,62 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | - | Pending |
-| AUTH-02 | - | Pending |
-| AUTH-03 | - | Pending |
-| HOME-01 | - | Pending |
-| HOME-02 | - | Pending |
-| HOME-03 | - | Pending |
-| HOME-04 | - | Pending |
-| HOME-05 | - | Pending |
-| HOME-06 | - | Pending |
-| TASK-01 | - | Pending |
-| TASK-02 | - | Pending |
-| TASK-03 | - | Pending |
-| TASK-04 | - | Pending |
-| TASK-05 | - | Pending |
-| TASK-06 | - | Pending |
-| TASK-07 | - | Pending |
-| TASK-08 | - | Pending |
-| TASK-09 | - | Pending |
-| CONT-01 | - | Pending |
-| CONT-02 | - | Pending |
-| CONT-03 | - | Pending |
-| CONT-04 | - | Pending |
-| CONT-05 | - | Pending |
-| CONT-06 | - | Pending |
-| SRVC-01 | - | Pending |
-| SRVC-02 | - | Pending |
-| SRVC-03 | - | Pending |
-| SRVC-04 | - | Pending |
-| SRVC-05 | - | Pending |
-| SRVC-06 | - | Pending |
-| DASH-01 | - | Pending |
-| DASH-02 | - | Pending |
-| DASH-03 | - | Pending |
-| DASH-04 | - | Pending |
-| DASH-05 | - | Pending |
-| NOTF-01 | - | Pending |
-| NOTF-02 | - | Pending |
-| NOTF-03 | - | Pending |
-| SETT-01 | - | Pending |
-| SETT-02 | - | Pending |
-| UI-01 | - | Pending |
-| UI-02 | - | Pending |
-| UI-03 | - | Pending |
-| UI-04 | - | Pending |
-| UI-05 | - | Pending |
-| UI-06 | - | Pending |
-| INFR-01 | - | Pending |
-| INFR-02 | - | Pending |
-| INFR-03 | - | Pending |
-| INFR-04 | - | Pending |
+| AUTH-01 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Pending |
+| HOME-01 | Phase 2 | Pending |
+| HOME-02 | Phase 2 | Pending |
+| HOME-03 | Phase 2 | Pending |
+| HOME-04 | Phase 2 | Pending |
+| HOME-05 | Phase 2 | Pending |
+| HOME-06 | Phase 2 | Pending |
+| TASK-01 | Phase 3 | Pending |
+| TASK-02 | Phase 3 | Pending |
+| TASK-03 | Phase 3 | Pending |
+| TASK-04 | Phase 3 | Pending |
+| TASK-05 | Phase 3 | Pending |
+| TASK-06 | Phase 3 | Pending |
+| TASK-07 | Phase 3 | Pending |
+| TASK-08 | Phase 3 | Pending |
+| TASK-09 | Phase 3 | Pending |
+| CONT-01 | Phase 3 | Pending |
+| CONT-02 | Phase 3 | Pending |
+| CONT-03 | Phase 3 | Pending |
+| CONT-04 | Phase 3 | Pending |
+| CONT-05 | Phase 3 | Pending |
+| CONT-06 | Phase 3 | Pending |
+| SRVC-01 | Phase 3 | Pending |
+| SRVC-02 | Phase 3 | Pending |
+| SRVC-03 | Phase 3 | Pending |
+| SRVC-04 | Phase 3 | Pending |
+| SRVC-05 | Phase 3 | Pending |
+| SRVC-06 | Phase 3 | Pending |
+| DASH-01 | Phase 4 | Pending |
+| DASH-02 | Phase 4 | Pending |
+| DASH-03 | Phase 4 | Pending |
+| DASH-04 | Phase 4 | Pending |
+| DASH-05 | Phase 4 | Pending |
+| NOTF-01 | Phase 4 | Pending |
+| NOTF-02 | Phase 4 | Pending |
+| NOTF-03 | Phase 4 | Pending |
+| SETT-01 | Phase 4 | Pending |
+| SETT-02 | Phase 4 | Pending |
+| UI-01 | Phase 2 | Pending |
+| UI-02 | Phase 1 | Pending |
+| UI-03 | Phase 1 | Pending |
+| UI-04 | Phase 2 | Pending |
+| UI-05 | Phase 1 | Pending |
+| UI-06 | Phase 2 | Pending |
+| INFR-01 | Phase 1 | Pending |
+| INFR-02 | Phase 1 | Pending |
+| INFR-03 | Phase 1 | Pending |
+| INFR-04 | Phase 1 | Pending |
 
 **Coverage:**
-- v1 requirements: 46 total
-- Mapped to phases: 0
-- Unmapped: 46
+- v1 requirements: 50 total
+- Mapped to phases: 50
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-03*
-*Last updated: 2026-04-03 after initial definition*
+*Last updated: 2026-04-03 after roadmap creation — all 50 requirements mapped to 4 phases*
