@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 
 interface NavItem {
   href: string;
@@ -150,6 +151,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({ variant = "menu" }: SidebarNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const items = variant === "menu" ? menuItems : footerItems;
 
   return (
@@ -182,6 +184,49 @@ export function SidebarNav({ variant = "menu" }: SidebarNavProps) {
           </li>
         );
       })}
+      {variant === "footer" && (
+        <li style={{ marginBottom: "2px" }}>
+          <button
+            onClick={async () => {
+              await authClient.signOut();
+              router.push("/login");
+            }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.75rem",
+              padding: "0.7rem 1rem",
+              borderRadius: "12px",
+              fontSize: "0.88rem",
+              fontWeight: 500,
+              color: "var(--warm-gray)",
+              backgroundColor: "transparent",
+              transition: "all 0.2s",
+              border: "none",
+              cursor: "pointer",
+              width: "100%",
+              textAlign: "left",
+            }}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Sign Out
+          </button>
+        </li>
+      )}
     </ul>
   );
 }
