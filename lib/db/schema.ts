@@ -1,3 +1,5 @@
+export * from "./auth-schema";
+
 import { pgTable, uuid, varchar, timestamp } from "drizzle-orm/pg-core";
 
 export const tradeCategories = pgTable("trade_categories", {
