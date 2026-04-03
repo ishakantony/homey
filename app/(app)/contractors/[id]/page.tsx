@@ -1,7 +1,11 @@
-import { getContractor } from "@/lib/actions/contractors";
+"use client";
+
+import { useState, useEffect } from "react";
+import { getContractor, deleteContractor } from "@/lib/actions/contractors";
 import { getServiceRecords } from "@/lib/actions/serviceRecords";
-import { redirect } from "next/navigation";
+import { ContractorForm } from "@/components/forms/contractor-form";
 import { format } from "date-fns";
+import { cookies } from "next/headers";
 
 const tradeLabels: Record<string, string> = {
   "hvac": "HVAC",
@@ -29,24 +33,76 @@ const tradeColors: Record<string, string> = {
   "other": "bg-warm-gray-light text-charcoal",
 };
 
-export default async function ContractorDetail({
+export default function ContractorDetail({
   params,
 }: {
   params: { id: string };
 }) {
-  const contractor = await getContractor(params.id);
+  const [contractor, setContractor] = useState<any>(null);
+  const [contractorRecords, setContractorRecords] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [homeId, setHomeId] = useState<string>("");
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
-  if (!contractor) {
-    redirect("/contractors");
+  // Fetch homeId from cookies on mount
+  useEffect(() => {
+    async function fetchHomeId() {
+      try {
+        const cookieStore = await cookies();
+        const activeHomeId = cookieStore.get("homey_active_home")?.value;
+        if (!activeHomeId) {
+          window.location.href = "/homes";
+          return;
+        }
+        setHomeId(activeHomeId);
+      } catch (error) {
+        console.error("Failed to fetch homeId:", error);
+        window.location.href = "/homes";
+      }
+    }
+    fetchHomeId();
+  }, []);
+
+  // Fetch contractor and records on mount
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const fetchedContractor = await getContractor(params.id);
+        if (!fetchedContractor) {
+          window.location.href = "/contractors";
+          return;
+        }
+        setContractor(fetchedContractor);
+
+        // Fetch service records if we have a homeId
+        if (homeId) {
+          const allRecords = await getServiceRecords(homeId);
+          const records = allRecords.filter(
+            (record) => record.contractorId === params.id
+          );
+          setContractorRecords(records);
+        }
+      } catch (error) {
+        console.error("Failed to fetch contractor:", error);
+        window.location.href = "/contractors";
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (homeId) {
+      fetchData();
+    }
+  }, [params.id, homeId]);
+
+  if (loading || !contractor) {
+    return (
+      <div className="max-w-3xl mx-auto px-8 py-12">
+        <p className="text-warm-gray text-sm">Loading...</p>
+      </div>
+    );
   }
-
-  // Fetch all service records for the home and filter by this contractor
-  // For now, we'll use a placeholder homeId
-  const homeId = "placeholder-home-id";
-  const allRecords = await getServiceRecords(homeId);
-  const contractorRecords = allRecords.filter(
-    (record) => record.contractorId === params.id
-  );
 
   // Get initials
   const nameParts = contractor.name.split(" ");
@@ -198,7 +254,7 @@ export default async function ContractorDetail({
                 strokeLinejoin="round"
                 className="text-warm-gray"
               >
-                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
                 <line x1="2" y1="10" x2="22" y2="10" />
               </svg>
               <span className="text-warm-gray text-sm">
@@ -292,13 +348,74 @@ export default async function ContractorDetail({
 
       {/* Actions */}
       <div className="flex gap-3">
-        <button className="flex-1 bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors">
+        <button
+          onClick={() => setIsEditModalOpen(true)}
+          className="flex-1 bg-sage text-white rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage-deep transition-colors"
+        >
           Edit Contractor
         </button>
-        <button className="flex-1 border-2 border-terracotta text-terracotta rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-terracotta-light transition-colors">
+        <button
+          onClick={() => setIsDeleteConfirmOpen(true)}
+          className="flex-1 border-2 border-terracotta text-terracotta rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-terracotta-light transition-colors"
+        >
           Delete Contractor
         </button>
       </div>
+
+      {/* Edit Modal */}
+      {isEditModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsEditModalOpen(false)}
+        >
+          <div
+            className="bg-cream border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Edit Contractor</h2>
+            <ContractorForm
+              contractorId={contractor.id}
+              onSuccess={() => {
+                setIsEditModalOpen(false);
+                window.location.href = "/contractors";
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteConfirmOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsDeleteConfirmOpen(false)}
+        >
+          <div
+            className="bg-white border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Delete Contractor?</h2>
+            <p className="text-warm-gray mb-6">This action cannot be undone.</p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsDeleteConfirmOpen(false)}
+                className="px-4 py-2 border border-sage text-sage rounded hover:bg-sage-light transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  await deleteContractor(contractor.id);
+                  window.location.href = "/contractors";
+                }}
+                className="px-4 py-2 bg-terracotta text-white rounded hover:bg-terracotta-dark transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
