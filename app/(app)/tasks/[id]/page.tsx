@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getTask, deleteTask } from "@/lib/actions/tasks";
+import { getTask, deleteTask, markTaskDone } from "@/lib/actions/tasks";
 import { TaskForm } from "@/components/forms/task-form";
+import { ServiceRecordForm } from "@/components/forms/service-record-form";
 import { format, formatDistanceToNow, isPast, isToday, isFuture } from "date-fns";
 import { cookies } from "next/headers";
 
@@ -15,6 +16,8 @@ export default function TaskDetail({
   const [loading, setLoading] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isMarkDoneModalOpen, setIsMarkDoneModalOpen] = useState(false);
+  const [includeServiceRecord, setIncludeServiceRecord] = useState(false);
 
   // Fetch task on mount
   useEffect(() => {
@@ -161,6 +164,16 @@ export default function TaskDetail({
             <p className="text-charcoal text-base">{task.description}</p>
           </div>
         )}
+
+        {/* Mark done button */}
+        {status !== "done" && (
+          <button
+            onClick={() => setIsMarkDoneModalOpen(true)}
+            className="w-full border-2 border-sage text-sage rounded-[14px] py-3 px-4 font-semibold text-sm hover:bg-sage hover:text-white transition-colors"
+          >
+            Mark as Done
+          </button>
+        )}
       </div>
 
       {/* Reminders section */}
@@ -256,6 +269,70 @@ export default function TaskDetail({
               >
                 Delete
               </button>
+            </div>
+           </div>
+         </div>
+       )}
+
+      {/* Mark Done Modal */}
+      {isMarkDoneModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setIsMarkDoneModalOpen(false)}
+        >
+          <div
+            className="bg-cream border border-sage p-6 rounded-lg max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-serif text-charcoal mb-6">Mark Task as Done</h2>
+
+            <div className="mb-6">
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeServiceRecord}
+                  onChange={(e) => setIncludeServiceRecord(e.target.checked)}
+                  className="w-5 h-5 rounded border-sage text-sage focus:ring-sage"
+                />
+                <span className="text-warm-gray">Create a service record for this task?</span>
+              </label>
+            </div>
+
+            {includeServiceRecord && (
+              <div className="mb-6">
+                <p className="text-warm-gray text-sm mb-4">
+                  Fill in the details below, then click "Create record" to mark the task as done.
+                </p>
+                <ServiceRecordForm
+                  homeId={task.homeId || ""}
+                  prefillTaskId={task.id}
+                  onSuccess={() => {
+                    // After service record is created, mark task as done
+                    markTaskDone(task.id);
+                    window.location.href = '/tasks';
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsMarkDoneModalOpen(false)}
+                className="px-4 py-2 border border-sage text-sage rounded hover:bg-sage-light transition-colors"
+              >
+                Cancel
+              </button>
+              {!includeServiceRecord && (
+                <button
+                  onClick={async () => {
+                    await markTaskDone(task.id);
+                    window.location.href = '/tasks';
+                  }}
+                  className="px-4 py-2 bg-sage text-white rounded hover:bg-sage-dark transition-colors"
+                >
+                  Mark Done
+                </button>
+              )}
             </div>
           </div>
         </div>
