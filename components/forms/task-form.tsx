@@ -14,6 +14,7 @@ type FormState = { error?: Record<string, string[]> } | null;
 
 interface TaskFormProps {
   taskId?: string;
+  homeId?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -34,25 +35,34 @@ const REMINDER_PRESETS: SelectOption[] = [
   { value: "custom", label: "Custom" },
 ];
 
-export function TaskForm({ taskId, onSuccess, onCancel }: TaskFormProps) {
+export function TaskForm({ taskId, homeId, onSuccess, onCancel }: TaskFormProps) {
   const isEditing = !!taskId;
   const [contractors, setContractors] = useState<SelectOption[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [customReminderDays, setCustomReminderDays] = useState<Record<number, string>>({});
   const [customFrequencyDays, setCustomFrequencyDays] = useState("");
 
-  // Fetch contractors on mount
+  // Fetch contractors when homeId changes
   useEffect(() => {
     async function fetchContractors() {
-      // In a real app, you'd fetch from the active home
-      // For now, we'll just provide a placeholder
-      setContractors([
-        { value: "", label: "No contractor" },
-        // Contractors would be fetched here
-      ]);
+      if (homeId) {
+        try {
+          const fetchedContractors = await getContractors(homeId);
+          setContractors([
+            { value: "", label: "No contractor" },
+            ...fetchedContractors.map((c) => ({
+              value: c.id,
+              label: c.name,
+            })),
+          ]);
+        } catch (error) {
+          console.error("Failed to fetch contractors:", error);
+          setContractors([{ value: "", label: "No contractor" }]);
+        }
+      }
     }
     fetchContractors();
-  }, []);
+  }, [homeId]);
 
   const action = isEditing ? updateTask : createTask;
 

@@ -4,11 +4,14 @@ import { useState, useEffect } from "react";
 import { useActionState } from "react";
 import { CustomSelect, SelectOption } from "@/components/ui/custom-select";
 import { createServiceRecord, updateServiceRecord } from "@/lib/actions/serviceRecords";
+import { getTasks } from "@/lib/actions/tasks";
+import { getContractors } from "@/lib/actions/contractors";
 
 type FormState = { error?: Record<string, string[]> } | null;
 
 interface ServiceRecordFormProps {
   recordId?: string;
+  homeId?: string;
   prefillTaskId?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -16,6 +19,7 @@ interface ServiceRecordFormProps {
 
 export function ServiceRecordForm({
   recordId,
+  homeId,
   prefillTaskId,
   onSuccess,
   onCancel,
@@ -24,23 +28,38 @@ export function ServiceRecordForm({
   const [tasks, setTasks] = useState<SelectOption[]>([]);
   const [contractors, setContractors] = useState<SelectOption[]>([]);
 
-  // Fetch tasks and contractors on mount
+  // Fetch tasks and contractors when homeId changes
   useEffect(() => {
     async function fetchOptions() {
-      // In a real app, you'd fetch from the active home
-      // For now, we'll just provide placeholders
-      setTasks([
-        { value: "", label: "No task linked" },
-        // Tasks would be fetched here
-      ]);
-
-      setContractors([
-        { value: "", label: "No contractor linked" },
-        // Contractors would be fetched here
-      ]);
+      if (homeId) {
+        try {
+          const [fetchedTasks, fetchedContractors] = await Promise.all([
+            getTasks(homeId),
+            getContractors(homeId),
+          ]);
+          setTasks([
+            { value: "", label: "No task linked" },
+            ...fetchedTasks.map((t) => ({
+              value: t.id,
+              label: t.name,
+            })),
+          ]);
+          setContractors([
+            { value: "", label: "No contractor linked" },
+            ...fetchedContractors.map((c) => ({
+              value: c.id,
+              label: c.name,
+            })),
+          ]);
+        } catch (error) {
+          console.error("Failed to fetch tasks/contractors:", error);
+          setTasks([{ value: "", label: "No task linked" }]);
+          setContractors([{ value: "", label: "No contractor linked" }]);
+        }
+      }
     }
     fetchOptions();
-  }, []);
+  }, [homeId]);
 
   const action = isEditing ? updateServiceRecord : createServiceRecord;
 
