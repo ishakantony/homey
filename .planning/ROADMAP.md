@@ -46,7 +46,11 @@ Plans:
   3. User can edit home details and delete a home — deletion shows a confirmation dialog and removes all associated data
   4. All authenticated pages render inside the 260px sidebar layout with the current home name visible in context
   5. List views (tasks, contractors, service records) exist as empty-state shells inside the sidebar layout
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 02-01-PLAN.md — Homes schema, Server Actions, proxy expansion, BackgroundOrbs extraction
+- [ ] 02-02-PLAN.md — Pre-app pages (create-home, select-home) and app shell sidebar layout
+- [ ] 02-03-PLAN.md — Dashboard update, empty-state shells, settings with manage homes
 **UI hint**: yes
 
 ### Phase 3: Core Domain
@@ -83,6 +87,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-04-03 |
-| 2. Home Management | 0/? | Not started | - |
+| 2. Home Management | 0/3 | Not started | - |
 | 3. Core Domain | 0/? | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
