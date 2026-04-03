@@ -22,30 +22,30 @@
 
 ### Maintenance Tasks
 
-- [ ] **TASK-01**: User can create a maintenance task (name, description, frequency, due date, linked contractor)
-- [ ] **TASK-02**: Task supports recurrence frequencies: daily, weekly, monthly, yearly, custom interval
-- [ ] **TASK-03**: Task status is auto-calculated: pending, due, overdue (based on due date)
-- [ ] **TASK-04**: User can mark a task as done — task resets to next occurrence based on frequency
+- [x] **TASK-01**: User can create a maintenance task (name, description, frequency, due date, linked contractor)
+- [x] **TASK-02**: Task supports recurrence frequencies: daily, weekly, monthly, yearly, custom interval
+- [x] **TASK-03**: Task status is auto-calculated: pending, due, overdue (based on due date)
+- [x] **TASK-04**: User can mark a task as done — task resets to next occurrence based on frequency
 - [ ] **TASK-05**: When marking a task done, user can optionally create a service record (contractor, cost, date, notes)
 - [ ] **TASK-06**: User can edit a maintenance task
 - [ ] **TASK-07**: User can delete a maintenance task
-- [ ] **TASK-08**: User can configure multiple reminders per task (e.g., "3 days before", "on the day")
+- [x] **TASK-08**: User can configure multiple reminders per task (e.g., "3 days before", "on the day")
 - [ ] **TASK-09**: Tasks are scoped to the currently selected home
 
 ### Contractors
 
-- [ ] **CONT-01**: User can add a contractor to a home (name, phone, email, trade, vehicle number, national ID/passport, notes)
-- [ ] **CONT-02**: Contractors are scoped per home (same contractor at different homes = separate entries)
-- [ ] **CONT-03**: Contractor trade is selected from a predefined list seeded in the database
+- [x] **CONT-01**: User can add a contractor to a home (name, phone, email, trade, vehicle number, national ID/passport, notes)
+- [x] **CONT-02**: Contractors are scoped per home (same contractor at different homes = separate entries)
+- [x] **CONT-03**: Contractor trade is selected from a predefined list seeded in the database
 - [ ] **CONT-04**: User can edit a contractor's details
 - [ ] **CONT-05**: User can delete a contractor
 - [ ] **CONT-06**: User can view a contractor's linked service records
 
 ### Service Records
 
-- [ ] **SRVC-01**: User can create a service record linked to a task and/or contractor
-- [ ] **SRVC-02**: User can create an ad hoc service record (standalone, not linked to a task)
-- [ ] **SRVC-03**: Service record has: linked contractor (optional), linked task (optional), cost, date, notes
+- [x] **SRVC-01**: User can create a service record linked to a task and/or contractor
+- [x] **SRVC-02**: User can create an ad hoc service record (standalone, not linked to a task)
+- [x] **SRVC-03**: Service record has: linked contractor (optional), linked task (optional), cost, date, notes
 - [ ] **SRVC-04**: User can view all service records for the current home
 - [ ] **SRVC-05**: User can edit a service record
 - [ ] **SRVC-06**: User can delete a service record
@@ -148,24 +148,24 @@
 | HOME-04 | Phase 2 | Complete |
 | HOME-05 | Phase 2 | Complete |
 | HOME-06 | Phase 2 | Complete |
-| TASK-01 | Phase 3 | Pending |
-| TASK-02 | Phase 3 | Pending |
-| TASK-03 | Phase 3 | Pending |
-| TASK-04 | Phase 3 | Pending |
+| TASK-01 | Phase 3 | Complete |
+| TASK-02 | Phase 3 | Complete |
+| TASK-03 | Phase 3 | Complete |
+| TASK-04 | Phase 3 | Complete |
 | TASK-05 | Phase 3 | Pending |
 | TASK-06 | Phase 3 | Pending |
 | TASK-07 | Phase 3 | Pending |
-| TASK-08 | Phase 3 | Pending |
+| TASK-08 | Phase 3 | Complete |
 | TASK-09 | Phase 3 | Pending |
-| CONT-01 | Phase 3 | Pending |
-| CONT-02 | Phase 3 | Pending |
-| CONT-03 | Phase 3 | Pending |
+| CONT-01 | Phase 3 | Complete |
+| CONT-02 | Phase 3 | Complete |
+| CONT-03 | Phase 3 | Complete |
 | CONT-04 | Phase 3 | Pending |
 | CONT-05 | Phase 3 | Pending |
 | CONT-06 | Phase 3 | Pending |
-| SRVC-01 | Phase 3 | Pending |
-| SRVC-02 | Phase 3 | Pending |
-| SRVC-03 | Phase 3 | Pending |
+| SRVC-01 | Phase 3 | Complete |
+| SRVC-02 | Phase 3 | Complete |
+| SRVC-03 | Phase 3 | Complete |
 | SRVC-04 | Phase 3 | Pending |
 | SRVC-05 | Phase 3 | Pending |
 | SRVC-06 | Phase 3 | Pending |

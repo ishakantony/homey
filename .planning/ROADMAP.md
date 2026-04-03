@@ -65,7 +65,7 @@ Plans:
   5. User can create, edit, and delete service records — standalone or linked to a task and/or contractor — and view all service records for a home and from within a contractor's detail page
 **Plans**: 4 plans
 Plans:
-- [ ] 03-01-PLAN.md — Domain schema, Server Actions, and task completion logic with rrule
+- [x] 03-01-PLAN.md — Domain schema, Server Actions, and task completion logic with rrule
 - [ ] 03-02-PLAN.md — Task, contractor, and service record forms with custom components
 - [ ] 03-03-PLAN.md — Tasks page with sections and task detail page
 - [ ] 03-04-PLAN.md — Contractors page and detail view, service records page and detail view
