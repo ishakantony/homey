@@ -8,12 +8,14 @@ dependency_graph:
   provides: [auth-pages, welcome-page, design-system-validation]
   affects: []
 tech_stack:
-  added: []
+  added:
+    - "dotenv@17.4.0 — load .env in Node.js scripts outside Next.js runtime"
   patterns:
     - "Auth layout with BackgroundOrb components using inline styles for animation"
     - "Mixed Server/Client component: page.tsx (server) + WelcomeCard.tsx (client)"
     - "Client-side validation before authClient.signIn/signUp calls"
     - "CSS variables (var(--sage), etc.) used in inline styles for Tailwind-unavailable values"
+    - "Migration scripts must call dotenv config() before accessing process.env.DATABASE_URL"
 key_files:
   created:
     - app/(auth)/layout.tsx
@@ -21,21 +23,24 @@ key_files:
     - app/(auth)/signup/page.tsx
     - app/(app)/dashboard/page.tsx
     - app/(app)/dashboard/WelcomeCard.tsx
-  modified: []
+  modified:
+    - scripts/migrate.ts
+    - package.json
 decisions:
   - "WelcomeCard extracted to separate file (WelcomeCard.tsx) rather than inline in page.tsx — cleaner separation of server and client code"
   - "Dashboard orbs included directly in WelcomeCard (not from layout) — avoids conflict with Phase 2 sidebar layout per plan guidance"
   - "Signup error handling uses generic duplicate-account message regardless of error code — covers all error shapes from Better Auth"
+  - "dotenv added to load .env in migration scripts — Next.js auto-loads .env but Node.js tsx scripts do not"
 metrics:
-  duration: "~4 minutes"
+  duration: "~30 minutes"
   completed_date: "2026-04-03"
-  tasks_completed: 2
-  files_changed: 5
+  tasks_completed: 3
+  files_changed: 8
 ---
 
 # Phase 01 Plan 03: Auth UI and Welcome Page Summary
 
-Auth pages (login, signup) and placeholder dashboard welcome page built using the Homey visual language: centered white card with sage-to-terracotta gradient top border, 4 floating background orbs with CSS float animation, staggered fadeSlideUp entrance, DM Serif Display headings, Plus Jakarta Sans body, and full design token palette from globals.css.
+Auth pages (login, signup) and placeholder dashboard welcome page built using the Homey visual language: centered white card with sage-to-terracotta gradient top border, 4 floating background orbs with CSS float animation, staggered fadeSlideUp entrance, DM Serif Display headings, Plus Jakarta Sans body, and full design token palette from globals.css. End-to-end auth flow verified by user: signup, login, session persistence, logout, and auth redirects all work correctly.
 
 ## What Was Built
 
@@ -75,11 +80,26 @@ Auth pages (login, signup) and placeholder dashboard welcome page built using th
 - "Sign out" button: `authClient.signOut()` → `router.push("/login")`
 - "Signing out..." loading state
 
+### Task 3: Full auth flow verification (human-verified)
+
+User ran the complete end-to-end flow and confirmed all steps work:
+- Unauthenticated visit to `/` redirects to `/login`
+- Signup with email/password creates account and redirects to `/dashboard`
+- Login with credentials redirects to `/dashboard`
+- Session persists across browser refresh
+- Logout redirects to `/login`
+- Auth redirect (logged-in user visiting `/login`) redirects to `/dashboard`
+
 ## Deviations from Plan
 
-None — plan executed exactly as written.
+### Auto-fixed Issues
 
-The plan explicitly mentioned keeping dashboard orbs inline (not in layout) to avoid conflict with Phase 2 sidebar. WelcomeCard was extracted to a separate file (plan said "inline is fine" but separate is cleaner for a Server+Client split).
+**1. [Rule 1 - Bug] Migration script failed to load .env outside Next.js**
+- **Found during:** Task 3 (user verification)
+- **Issue:** `scripts/migrate.ts` ran via `npx tsx scripts/migrate.ts` (outside Next.js), so `.env` was never loaded. `DATABASE_URL` was undefined, causing connection failure and "user table doesn't exist" error at runtime.
+- **Fix:** Added `dotenv` package and called `config()` at top of `scripts/migrate.ts` before any `process.env` access.
+- **Files modified:** `scripts/migrate.ts`, `package.json`, `package-lock.json`
+- **Commit:** 643c11c
 
 ## Known Stubs
 
@@ -87,7 +107,7 @@ The plan explicitly mentioned keeping dashboard orbs inline (not in layout) to a
 
 ## Verification Status
 
-**Checkpoint task (Task 3):** Awaiting human verification of the full auth flow and visual design.
+**Task 3 (Checkpoint):** APPROVED by user — full auth flow verified working.
 
 Build: PASS (with required env vars: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, `DATABASE_URL`)
 
@@ -100,3 +120,4 @@ Build: PASS (with required env vars: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `N
 - FOUND: app/(app)/dashboard/WelcomeCard.tsx
 - FOUND: commit c1ffa95 (auth layout + login/signup pages)
 - FOUND: commit fc347fb (dashboard welcome page)
+- FOUND: commit 643c11c (migration fix — dotenv)

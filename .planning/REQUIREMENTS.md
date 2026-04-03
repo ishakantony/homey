@@ -7,7 +7,7 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: User can sign up with email and password (no name fields, no terms checkbox)
+- [x] **AUTH-01**: User can sign up with email and password (no name fields, no terms checkbox)
 - [x] **AUTH-02**: User can log in and stay logged in across browser refresh (JWT session)
 - [x] **AUTH-03**: User can log out from any page
 
@@ -75,7 +75,7 @@
 - [x] **UI-02**: Design uses the Homey palette: cream, sage, terracotta, charcoal, warm gray
 - [x] **UI-03**: Typography: DM Serif Display for headings, Plus Jakarta Sans for body
 - [ ] **UI-04**: App shell has 260px sidebar navigation with current home context
-- [ ] **UI-05**: Authenticated pages use sidebar layout; auth pages use centered card layout
+- [x] **UI-05**: Authenticated pages use sidebar layout; auth pages use centered card layout
 - [ ] **UI-06**: Simple list views for tasks, contractors, and service records (no filtering/sorting)
 
 ### Infrastructure
@@ -139,7 +139,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
 | HOME-01 | Phase 2 | Pending |
@@ -183,7 +183,7 @@
 | UI-02 | Phase 1 | Complete |
 | UI-03 | Phase 1 | Complete |
 | UI-04 | Phase 2 | Pending |
-| UI-05 | Phase 1 | Pending |
+| UI-05 | Phase 1 | Complete |
 | UI-06 | Phase 2 | Pending |
 | INFR-01 | Phase 1 | Complete |
 | INFR-02 | Phase 1 | Complete |

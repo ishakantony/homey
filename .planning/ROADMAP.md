@@ -12,7 +12,7 @@ Homey ships in four phases. The foundation phase locks in the infrastructure and
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Infrastructure, auth, and design system — the platform everything else runs on
+- [x] **Phase 1: Foundation** - Infrastructure, auth, and design system — the platform everything else runs on (completed 2026-04-03)
 - [ ] **Phase 2: Home Management** - Authenticated app shell and full home CRUD with home selector
 - [ ] **Phase 3: Core Domain** - Maintenance tasks, contractors, and service records — the two core product features
 - [ ] **Phase 4: Dashboard, Notifications, and Settings** - Cockpit dashboard, in-app task reminders, and user/home settings
@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Project init, Docker Compose, Drizzle infrastructure, design system tokens
 - [x] 01-02-PLAN.md — Better Auth configuration, schema generation, route handler, middleware
-- [ ] 01-03-PLAN.md — Auth page UI (login, signup, welcome page) with Homey visual language
+- [x] 01-03-PLAN.md — Auth page UI (login, signup, welcome page) with Homey visual language
 **UI hint**: yes
 
 ### Phase 2: Home Management
@@ -82,7 +82,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 2/3 | In Progress|  |
+| 1. Foundation | 3/3 | Complete   | 2026-04-03 |
 | 2. Home Management | 0/? | Not started | - |
 | 3. Core Domain | 0/? | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
