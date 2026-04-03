@@ -15,12 +15,13 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 - [x] User can sign up with email + password (simplified — no name fields, no terms checkbox) — Validated in Phase 1: Foundation
 - [x] User can log in and stay logged in across sessions — Validated in Phase 1: Foundation
 - [x] User can log out from any page — Validated in Phase 1: Foundation
+- [x] User can create multiple homes (name, address, type: house/apartment/condo/other) — Validated in Phase 2: Home Management
+- [x] User is taken to "Create your first home" immediately after signup — Validated in Phase 2: Home Management
+- [x] User can switch between homes via a dedicated home selector page — Validated in Phase 2: Home Management
+- [x] User can delete a home with confirmation (cascading delete of all associated data) — Validated in Phase 2: Home Management
+- [x] User can manage profile and home settings from a settings page — Validated in Phase 2: Home Management
 
 ### Active
-- [ ] User can create multiple homes (name, address, type: house/apartment/condo/other)
-- [ ] User is taken to "Create your first home" immediately after signup
-- [ ] User can switch between homes via a dedicated home selector page
-- [ ] User can delete a home with confirmation (cascading delete of all associated data)
 - [ ] Dashboard shows overdue tasks and tasks due today front and center, upcoming tasks secondary
 - [ ] Dashboard auto-refreshes every 30 seconds (polling)
 - [ ] Dashboard is designed for always-on display (iPad-style cockpit)
@@ -35,7 +36,6 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 - [ ] User can create service records — linked to task and/or contractor, or ad hoc standalone
 - [ ] Service records have: contractor, task, cost, date, notes
 - [ ] User can view all service records for a home, and from contractor detail context
-- [ ] User can manage profile and home settings from a settings page
 - [ ] Simple list views for tasks, contractors, and service records (no filtering/sorting in MVP)
 
 ### Out of Scope
@@ -58,6 +58,7 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 
 ## Context
 
+- **Phase 2 complete**: Home management shipped — homes schema, CRUD Server Actions, pre-app pages (create-home, select-home), 260px sidebar app shell, dashboard, empty-state pages, settings with manage homes (edit + type-to-confirm delete), sign-out button
 - **Phase 1 complete**: Infrastructure, auth, and design system shipped — Next.js 16, Docker Compose, Drizzle migrations, Better Auth (email+password), Tailwind v4 design system with Homey tokens
 - **Tech stack decided**: Next.js (App Router), PostgreSQL, Drizzle ORM, Better Auth (email + password), plain Tailwind CSS, Docker Compose for deployment
 - **Design system fully mocked**: 11 HTML reference pages in `.references/` define the exact visual language — cream (#FBF8F3) / sage (#7C9A82) / terracotta (#C67B5C) / charcoal (#2D3436) palette, DM Serif Display for headings, Plus Jakarta Sans for body, grain overlay, floating blurred background shapes, 24px radius cards, 260px sidebar navigation
@@ -80,7 +81,7 @@ Overdue and upcoming maintenance tasks are always visible at a glance, so nothin
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Simplified signup (email + password only) | Faster onboarding, no name fields or terms checkbox needed for self-hosted MVP | Validated (Phase 1) |
-| Home selector is a dedicated page, not a dropdown | Full context switch when changing homes, cleaner mental model | -- Pending |
+| Home selector is a dedicated page, not a dropdown | Full context switch when changing homes, cleaner mental model | Validated (Phase 2) |
 | Contractors scoped per home, not global | Same contractor at different homes = separate entries, simpler data model | -- Pending |
 | No completion history in MVP | Tasks reset on completion, history tracking deferred to v2 | -- Pending |
 | Predefined trade list seeded in DB | Avoids free-text chaos, extensible via DB without code changes | Validated (Phase 1) |
@@ -104,4 +105,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-03 after Phase 1 completion*
+*Last updated: 2026-04-03 after Phase 2 completion*
