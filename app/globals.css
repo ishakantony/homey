@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
+/* Homey design tokens — generates Tailwind utilities: bg-cream, text-sage-deep, etc. */
+@theme {
+  --color-cream: #FBF8F3;
+  --color-cream-dark: #F3EDE4;
+  --color-sage: #7C9A82;
+  --color-sage-light: #E8F0E9;
+  --color-sage-deep: #5A7D62;
+  --color-terracotta: #C67B5C;
+  --color-terracotta-light: #F2DDD3;
+  --color-charcoal: #2D3436;
+  --color-warm-gray: #8B8680;
+  --color-warm-gray-light: #B5B0A9;
+  --color-destructive: #C0392B;
+
+  --font-serif: var(--font-dm-serif-display), serif;
+  --font-sans: var(--font-plus-jakarta-sans), sans-serif;
+}
+
+/* Raw CSS variables for rgba() usage in box-shadows and overlays */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #FBF8F3;
+  --cream-dark: #F3EDE4;
+  --sage: #7C9A82;
+  --sage-light: #E8F0E9;
+  --sage-deep: #5A7D62;
+  --terracotta: #C67B5C;
+  --terracotta-light: #F2DDD3;
+  --charcoal: #2D3436;
+  --warm-gray: #8B8680;
+  --warm-gray-light: #B5B0A9;
+  --white: #FFFFFF;
+  --destructive: #C0392B;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Keyframe animations from mockup */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -30px) scale(1.05);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.95);
+  }
+}
+
+/* Base styles */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--cream);
+  color: var(--charcoal);
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+}
+
+/* Grain overlay (from mockup — SVG feTurbulence noise texture) */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
 }
