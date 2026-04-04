@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose a Home — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 500px; height: 500px;
+      background: var(--sage-light);
+      top: -150px; right: -100px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 400px; height: 400px;
+      background: var(--terracotta-light);
+      bottom: -120px; left: -80px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 280px; height: 280px;
+      background: var(--sage-light);
+      top: 50%; left: -120px;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    .bg-shape.four {
+      width: 200px; height: 200px;
+      background: var(--terracotta-light);
+      top: -60px; left: 30%;
+      opacity: 0.25;
+      animation: float 22s ease-in-out infinite 5s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Main container ─── */
+    .selector-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* ─── Header ─── */
+    .selector-header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s 0.2s forwards;
+    }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+    .logo span {
+      color: var(--sage);
+    }
+    .tagline {
+      font-size: 0.95rem;
+      color: var(--warm-gray);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* ─── Home list ─── */
+    .home-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ─── Home card ─── */
+    .home-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.03);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s forwards;
+    }
+    .home-card:nth-child(1) { animation-delay: 0.35s; }
+    .home-card:nth-child(2) { animation-delay: 0.45s; }
+    .home-card:nth-child(3) { animation-delay: 0.55s; }
+
+    .home-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.09), 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .home-card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+
+    /* Active home */
+    .home-card.active {
+      background: var(--sage-light);
+      border-left: 4px solid var(--sage);
+    }
+    .home-card.active::after {
+      content: 'Active';
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sage-deep);
+      background: rgba(124, 154, 130, 0.2);
+      padding: 0.2rem 0.55rem;
+      border-radius: 100px;
+    }
+
+    /* Home type icon */
+    .home-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .home-icon svg {
+      width: 24px; height: 24px;
+    }
+    .home-icon.condo {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .home-icon.house {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .home-icon.apartment {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+
+    .home-card.active .home-icon.condo {
+      background: rgba(124, 154, 130, 0.25);
+    }
+
+    /* Home info */
+    .home-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .home-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--charcoal);
+      line-height: 1.3;
+      margin-bottom: 0.2rem;
+    }
+    .home-address {
+      font-size: 0.8rem;
+      color: var(--warm-gray);
+      font-weight: 400;
+      line-height: 1.4;
+      margin-bottom: 0.35rem;
+    }
+    .home-type-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      display: inline-block;
+    }
+    .home-type-badge.condo {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .home-type-badge.house {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .home-type-badge.apartment {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .home-card.active .home-type-badge.condo {
+      background: rgba(124, 154, 130, 0.25);
+    }
+
+    /* Chevron */
+    .home-chevron {
+      flex-shrink: 0;
+      color: var(--warm-gray-light);
+      transition: transform 0.3s, color 0.3s;
+    }
+    .home-chevron svg {
+      width: 20px; height: 20px;
+    }
+    .home-card:hover .home-chevron {
+      color: var(--sage);
+      transform: translateX(3px);
+    }
+    .home-card.active .home-chevron {
+      color: var(--sage-deep);
+    }
+
+    /* ─── Add home button ─── */
+    .btn-add-home {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.9rem 2rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--sage);
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--sage-deep);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      text-decoration: none;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.65s forwards;
+    }
+    .btn-add-home:hover {
+      background: var(--sage-light);
+      border-color: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(124, 154, 130, 0.15);
+    }
+    .btn-add-home:active {
+      transform: translateY(0);
+    }
+    .btn-add-home svg {
+      width: 18px; height: 18px;
+      transition: transform 0.3s;
+    }
+    .btn-add-home:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* ─── Log out ─── */
+    .logout-link {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--warm-gray-light);
+      text-decoration: none;
+      transition: color 0.2s;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.75s forwards;
+    }
+    .logout-link:hover {
+      color: var(--terracotta);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 480px) {
+      .selector-header { margin-bottom: 1.75rem; }
+      .logo { font-size: 1.75rem; }
+      .home-card { padding: 1.15rem 1.25rem; border-radius: 20px; }
+      .home-icon { width: 46px; height: 46px; border-radius: 14px; }
+      .home-icon svg { width: 22px; height: 22px; }
+      .home-name { font-size: 1rem; }
+      .bg-shape.one { width: 300px; height: 300px; }
+      .bg-shape.two { width: 250px; height: 250px; }
+      .bg-shape.three,
+      .bg-shape.four { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+  <div class="bg-shape four"></div>
+
+  <main class="selector-container">
+
+    <!-- Header -->
+    <div class="selector-header">
+      <a href="landing.html" class="logo">Home<span>y</span></a>
+      <p class="tagline">Choose a home to manage</p>
+    </div>
+
+    <!-- Home list -->
+    <div class="home-list">
+
+      <!-- My Condo (active) -->
+      <a href="dashboard.html" class="home-card active">
+        <div class="home-icon condo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 22h20"/>
+            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/>
+            <line x1="10" y1="6" x2="10" y2="6.01"/>
+            <line x1="14" y1="6" x2="14" y2="6.01"/>
+            <line x1="10" y1="10" x2="10" y2="10.01"/>
+            <line x1="14" y1="10" x2="14" y2="10.01"/>
+            <line x1="10" y1="14" x2="10" y2="14.01"/>
+            <line x1="14" y1="14" x2="14" y2="14.01"/>
+            <rect x="10" y="18" width="4" height="4"/>
+          </svg>
+        </div>
+        <div class="home-info">
+          <div class="home-name">My Condo at Maple Street</div>
+          <div class="home-address">123 Maple Street, Apt 4B</div>
+          <span class="home-type-badge condo">Condo</span>
+        </div>
+        <div class="home-chevron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+
+      <!-- Beach House -->
+      <a href="dashboard.html" class="home-card">
+        <div class="home-icon house">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <div class="home-info">
+          <div class="home-name">Beach House</div>
+          <div class="home-address">45 Ocean Drive, Seaside</div>
+          <span class="home-type-badge house">House</span>
+        </div>
+        <div class="home-chevron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+
+      <!-- Mom's Apartment -->
+      <a href="dashboard.html" class="home-card">
+        <div class="home-icon apartment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+            <path d="M9 22v-4h6v4"/>
+            <line x1="8" y1="6" x2="8" y2="6.01"/>
+            <line x1="12" y1="6" x2="12" y2="6.01"/>
+            <line x1="16" y1="6" x2="16" y2="6.01"/>
+            <line x1="8" y1="10" x2="8" y2="10.01"/>
+            <line x1="12" y1="10" x2="12" y2="10.01"/>
+            <line x1="16" y1="10" x2="16" y2="10.01"/>
+            <line x1="8" y1="14" x2="8" y2="14.01"/>
+            <line x1="12" y1="14" x2="12" y2="14.01"/>
+            <line x1="16" y1="14" x2="16" y2="14.01"/>
+          </svg>
+        </div>
+        <div class="home-info">
+          <div class="home-name">Mom's Apartment</div>
+          <div class="home-address">789 Park Avenue, Unit 12C</div>
+          <span class="home-type-badge apartment">Apartment</span>
+        </div>
+        <div class="home-chevron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Add new home -->
+    <a href="create-home.html" class="btn-add-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add new home
+    </a>
+
+    <!-- Log out -->
+    <a href="login.html" class="logout-link">Log out</a>
+
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Records — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+      --sidebar-w: 260px;
+      --topbar-h: 72px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 600px; height: 600px;
+      background: var(--sage-light);
+      top: -200px; right: -150px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 500px; height: 500px;
+      background: var(--terracotta-light);
+      bottom: -180px; left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 350px; height: 350px;
+      background: var(--sage-light);
+      top: 40%; right: 20%;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--cream-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.1s forwards;
+    }
+    .sidebar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 0 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar-logo span { color: var(--sage); }
+    .sidebar-home {
+      padding: 0 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .sidebar-home-name {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+    .sidebar-home-name svg {
+      width: 13px; height: 13px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 0.75rem;
+    }
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      padding: 0 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      color: var(--warm-gray);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .nav-item.active {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .sidebar-footer {
+      padding: 0 0.75rem;
+      border-top: 1px solid var(--cream-dark);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-footer .nav-item svg {
+      width: 18px; height: 18px;
+    }
+
+    /* ─── Main content ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(251, 248, 243, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(243, 237, 228, 0.6);
+      opacity: 0;
+      animation: fadeIn 0.6s 0.2s forwards;
+    }
+    .topbar-left { display: flex; flex-direction: column; }
+    .topbar-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .topbar-date {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-time {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Page content ─── */
+    .page-content {
+      padding: 2rem 2.5rem 3rem;
+    }
+
+    /* ─── Page header ─── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.3s forwards;
+    }
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      color: var(--charcoal);
+    }
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 0.7rem 1.35rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: 0 4px 20px rgba(45, 52, 54, 0.15);
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+    .btn-add:hover {
+      background: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90, 125, 98, 0.25);
+    }
+    .btn-add:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(45, 52, 54, 0.15);
+    }
+    .btn-add svg {
+      width: 16px; height: 16px;
+      transition: transform 0.3s;
+    }
+    .btn-add:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* ─── Stats row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.total-records {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .stat-icon.total-spent {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .stat-icon.avg-cost {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+    .stat-card { opacity: 0; animation: fadeSlideUp 0.6s forwards; }
+    .stat-card:nth-child(1) { animation-delay: 0.35s; }
+    .stat-card:nth-child(2) { animation-delay: 0.45s; }
+    .stat-card:nth-child(3) { animation-delay: 0.55s; }
+
+    /* ─── Section ─── */
+    .section {
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s forwards;
+    }
+    .section:nth-of-type(1) { animation-delay: 0.55s; }
+    .section:nth-of-type(2) { animation-delay: 0.65s; }
+    .section:nth-of-type(3) { animation-delay: 0.75s; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .section-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--sage);
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--charcoal);
+    }
+    .section-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--warm-gray-light);
+      background: var(--cream-dark);
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    /* ─── Record list ─── */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* ─── Record card ─── */
+    .record-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.035);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .record-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+
+    /* Date block */
+    .record-date {
+      width: 52px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 0.1rem;
+    }
+    .record-date.task-linked {
+      background: var(--sage-light);
+    }
+    .record-date.standalone {
+      background: var(--terracotta-light);
+    }
+    .record-date-month {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .record-date.task-linked .record-date-month {
+      color: var(--sage-deep);
+    }
+    .record-date.standalone .record-date-month {
+      color: var(--terracotta);
+    }
+    .record-date-day {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .record-date.task-linked .record-date-day {
+      color: var(--sage-deep);
+    }
+    .record-date.standalone .record-date-day {
+      color: var(--terracotta);
+    }
+
+    /* Record body */
+    .record-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .record-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      line-height: 1.35;
+      margin-bottom: 0.4rem;
+    }
+    .record-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+    .record-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      color: var(--warm-gray);
+    }
+    .record-meta-item svg {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      color: var(--warm-gray-light);
+    }
+    .record-meta-item a {
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .record-meta-item a.contractor-link {
+      color: var(--warm-gray);
+    }
+    .record-meta-item a.contractor-link:hover {
+      color: var(--sage-deep);
+    }
+    .record-meta-item.task-link {
+      color: var(--sage);
+    }
+    .record-meta-item.task-link a {
+      color: var(--sage);
+    }
+    .record-meta-item.task-link a:hover {
+      color: var(--sage-deep);
+    }
+    .record-meta-item.task-link svg {
+      color: var(--sage);
+    }
+    .record-meta-item.adhoc {
+      color: var(--terracotta);
+      font-weight: 600;
+      font-size: 0.68rem;
+      padding: 0.15rem 0.5rem;
+      background: var(--terracotta-light);
+      border-radius: 100px;
+    }
+    .record-notes {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Cost */
+    .record-cost {
+      flex-shrink: 0;
+      text-align: right;
+      padding-top: 0.1rem;
+    }
+    .record-cost-amount {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--charcoal);
+      line-height: 1;
+    }
+    .record-cost-amount.zero {
+      color: var(--warm-gray-light);
+    }
+    .record-cost-label {
+      font-size: 0.65rem;
+      color: var(--warm-gray-light);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 220px; }
+      .page-content { padding: 1.5rem 1.75rem 2rem; }
+      .topbar { padding: 0 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 1.25rem; }
+      .page-content { padding: 1.25rem 1.25rem 2rem; }
+      .stats-row { grid-template-columns: 1fr; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .btn-add { align-self: stretch; justify-content: center; }
+
+      .record-card {
+        flex-wrap: wrap;
+      }
+      .record-cost {
+        width: 100%;
+        text-align: left;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--cream-dark);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .record-cost-amount { font-size: 1.1rem; }
+      .record-cost-label { margin-top: 0; }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--cream-dark);
+        z-index: 100;
+        padding: 0.5rem 0.25rem;
+        justify-content: space-around;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-decoration: none;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--warm-gray);
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: color 0.2s;
+      }
+      .mobile-nav a.active {
+        color: var(--sage-deep);
+      }
+      .mobile-nav a svg { width: 22px; height: 22px; }
+      .main { padding-bottom: 70px; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="landing.html" class="sidebar-logo">Home<span>y</span></a>
+    <div class="sidebar-home">
+      <div class="sidebar-home-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        My Condo at Maple Street
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="tasks.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="contractors.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contractors
+      </a>
+      <a href="records.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Records
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="home-selector.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Switch Home
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Good morning</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h1 class="page-title">Service Records</h1>
+        <button class="btn-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Record
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon total-records">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">8</div>
+            <div class="stat-label">Total Records</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon total-spent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">$1,040</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon avg-cost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">$130</div>
+            <div class="stat-label">Avg Cost</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- March 2025 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot"></div>
+          <h2 class="section-title">March 2025</h2>
+          <span class="section-count">5 records</span>
+        </div>
+        <div class="record-list">
+
+          <!-- Mar 31 — HVAC Filter Replacement -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Mar</span>
+              <span class="record-date-day">31</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">HVAC Filter Replacement</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">CoolAir Services</a>
+                </span>
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">HVAC Filter Replacement</a>
+                </span>
+              </div>
+              <div class="record-notes">Replaced 4-inch MERV-13 filter. System running smoothly.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$85</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+          <!-- Mar 27 — Gutter Cleaning -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Mar</span>
+              <span class="record-date-day">27</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Gutter Cleaning</div>
+              <div class="record-meta">
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">Gutter Cleaning</a>
+                </span>
+              </div>
+              <div class="record-notes">Did it myself. Cleared debris from all gutters and downspouts.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount zero">$0</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+          <!-- Mar 15 — Emergency Pipe Repair (standalone) -->
+          <div class="record-card">
+            <div class="record-date standalone">
+              <span class="record-date-month">Mar</span>
+              <span class="record-date-day">15</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Emergency Pipe Repair</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">Mike's Plumbing</a>
+                </span>
+                <span class="record-meta-item adhoc">Ad hoc</span>
+              </div>
+              <div class="record-notes">Burst pipe under kitchen sink. Replaced section and tested for leaks.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$320</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+          <!-- Mar 10 — Lawn Mowing -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Mar</span>
+              <span class="record-date-day">10</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Lawn Mowing</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">GreenThumb Landscaping</a>
+                </span>
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">Lawn Mowing</a>
+                </span>
+              </div>
+              <div class="record-notes">Weekly mowing, edging, and leaf blowing.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$45</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+          <!-- Mar 3 — Lawn Mowing -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Mar</span>
+              <span class="record-date-day">3</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Lawn Mowing</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">GreenThumb Landscaping</a>
+                </span>
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">Lawn Mowing</a>
+                </span>
+              </div>
+              <div class="record-notes">Regular weekly service.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$45</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- February 2025 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot"></div>
+          <h2 class="section-title">February 2025</h2>
+          <span class="section-count">2 records</span>
+        </div>
+        <div class="record-list">
+
+          <!-- Feb 28 — Pest Control Spray -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Feb</span>
+              <span class="record-date-day">28</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Pest Control Spray</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">BugShield Pros</a>
+                </span>
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">Pest Control Inspection</a>
+                </span>
+              </div>
+              <div class="record-notes">Quarterly perimeter spray. No signs of infestation.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$150</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+          <!-- Feb 15 — Electrical Outlet Repair (standalone) -->
+          <div class="record-card">
+            <div class="record-date standalone">
+              <span class="record-date-month">Feb</span>
+              <span class="record-date-day">15</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">Electrical Outlet Repair</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">Bright Spark Electric</a>
+                </span>
+                <span class="record-meta-item adhoc">Ad hoc</span>
+              </div>
+              <div class="record-notes">Fixed faulty GFCI outlet in bathroom. Replaced outlet and tested.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$175</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- January 2025 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot"></div>
+          <h2 class="section-title">January 2025</h2>
+          <span class="section-count">1 record</span>
+        </div>
+        <div class="record-list">
+
+          <!-- Jan 20 — HVAC Annual Service -->
+          <div class="record-card">
+            <div class="record-date task-linked">
+              <span class="record-date-month">Jan</span>
+              <span class="record-date-day">20</span>
+            </div>
+            <div class="record-body">
+              <div class="record-title">HVAC Annual Service</div>
+              <div class="record-meta">
+                <span class="record-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <a href="contractors.html" class="contractor-link">CoolAir Services</a>
+                </span>
+                <span class="record-meta-item task-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <a href="tasks.html">HVAC Filter Replacement</a>
+                </span>
+              </div>
+              <div class="record-notes">Full system inspection, coil cleaning, and refrigerant check.</div>
+            </div>
+            <div class="record-cost">
+              <div class="record-cost-amount">$220</div>
+              <div class="record-cost-label">cost</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="tasks.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </a>
+    <a href="contractors.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Contractors
+    </a>
+    <a href="records.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Records
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <script>
+    function updateDateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+
+      timeEl.textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      dateEl.textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const hour = now.getHours();
+      const greetingEl = document.querySelector('.topbar-greeting');
+      if (hour < 12) greetingEl.textContent = 'Good morning';
+      else if (hour < 17) greetingEl.textContent = 'Good afternoon';
+      else greetingEl.textContent = 'Good evening';
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractors — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+      --sidebar-w: 260px;
+      --topbar-h: 72px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 600px; height: 600px;
+      background: var(--sage-light);
+      top: -200px; right: -150px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 500px; height: 500px;
+      background: var(--terracotta-light);
+      bottom: -180px; left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 350px; height: 350px;
+      background: var(--sage-light);
+      top: 40%; right: 20%;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--cream-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.1s forwards;
+    }
+
+    .sidebar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 0 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar-logo span { color: var(--sage); }
+
+    .sidebar-home {
+      padding: 0 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .sidebar-home-name {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+    .sidebar-home-name svg {
+      width: 13px; height: 13px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 0.75rem;
+    }
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      padding: 0 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      color: var(--warm-gray);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .nav-item.active {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 0 0.75rem;
+      border-top: 1px solid var(--cream-dark);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-footer .nav-item svg {
+      width: 18px; height: 18px;
+    }
+
+    /* ─── Main content ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(251, 248, 243, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(243, 237, 228, 0.6);
+      opacity: 0;
+      animation: fadeIn 0.6s 0.2s forwards;
+    }
+
+    .topbar-left { display: flex; flex-direction: column; }
+    .topbar-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .topbar-date {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-time {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Page content ─── */
+    .page-content {
+      padding: 2rem 2.5rem 3rem;
+    }
+
+    /* ─── Page header ─── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.3s forwards;
+    }
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      color: var(--charcoal);
+    }
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 0.7rem 1.35rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: 0 4px 20px rgba(45, 52, 54, 0.15);
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+    .btn-add:hover {
+      background: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90, 125, 98, 0.25);
+    }
+    .btn-add:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(45, 52, 54, 0.15);
+    }
+    .btn-add svg {
+      width: 16px; height: 16px;
+      transition: transform 0.3s;
+    }
+    .btn-add:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* ─── Stats row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.contractors {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .stat-icon.trades {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .stat-icon.records {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    .stat-card { opacity: 0; animation: fadeSlideUp 0.6s forwards; }
+    .stat-card:nth-child(1) { animation-delay: 0.35s; }
+    .stat-card:nth-child(2) { animation-delay: 0.45s; }
+    .stat-card:nth-child(3) { animation-delay: 0.55s; }
+
+    /* ─── Contractor grid ─── */
+    .contractor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.6s forwards;
+    }
+
+    /* ─── Contractor card ─── */
+    .contractor-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.035);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .contractor-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+
+    /* Card header: avatar + name + trade */
+    .contractor-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .contractor-avatar {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .contractor-avatar.hvac,
+    .contractor-avatar.landscaping {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .contractor-avatar.pest-control {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .contractor-avatar.plumbing {
+      background: #E3EDF7;
+      color: #4A7FB5;
+    }
+    .contractor-avatar.electrician {
+      background: #FFF3E0;
+      color: var(--terracotta);
+    }
+
+    .contractor-identity {
+      flex: 1;
+      min-width: 0;
+    }
+    .contractor-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--charcoal);
+      line-height: 1.3;
+    }
+    .contractor-trade {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 100px;
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+    .contractor-trade.hvac,
+    .contractor-trade.landscaping {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .contractor-trade.pest-control {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .contractor-trade.plumbing {
+      background: #E3EDF7;
+      color: #4A7FB5;
+    }
+    .contractor-trade.electrician {
+      background: #FFF3E0;
+      color: var(--terracotta);
+    }
+
+    /* Contact details */
+    .contractor-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--warm-gray);
+    }
+    .detail-row svg {
+      width: 15px; height: 15px;
+      flex-shrink: 0;
+      color: var(--warm-gray-light);
+    }
+    .detail-row a {
+      color: var(--warm-gray);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .detail-row a:hover {
+      color: var(--sage-deep);
+    }
+
+    /* Divider + footer */
+    .contractor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+    .records-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sage);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .records-link:hover {
+      color: var(--sage-deep);
+    }
+    .records-link svg {
+      width: 14px; height: 14px;
+    }
+    .records-link.empty {
+      color: var(--warm-gray-light);
+    }
+    .records-link.empty:hover {
+      color: var(--warm-gray);
+    }
+
+    /* ─── Modal ─── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 52, 54, 0.35);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 460px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.12);
+      transform: translateY(24px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: var(--cream);
+      color: var(--warm-gray);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: var(--cream-dark);
+      color: var(--charcoal);
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.02em;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--charcoal);
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12);
+    }
+    .form-input::placeholder {
+      color: var(--warm-gray-light);
+    }
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--warm-gray-light);
+      margin-top: 0.35rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    /* Custom Select */
+    .custom-select {
+      position: relative;
+    }
+    .custom-select-trigger {
+      width: 100%;
+      padding: 0.8rem 2.5rem 0.8rem 1.1rem;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--charcoal);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .custom-select-trigger.placeholder {
+      color: var(--warm-gray-light);
+    }
+    .custom-select-trigger::after {
+      content: '';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid var(--warm-gray-light);
+    }
+    .custom-select-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      z-index: 10;
+      display: none;
+      overflow: hidden;
+    }
+    .custom-select.open .custom-select-dropdown {
+      display: block;
+    }
+    .custom-select-option {
+      padding: 0.65rem 1.1rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .custom-select-option:hover {
+      background: var(--cream);
+    }
+    .custom-select-option.selected {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.75rem;
+    }
+    .btn-modal-cancel {
+      background: transparent;
+      border: 1.5px solid var(--cream-dark);
+      color: var(--warm-gray);
+      padding: 0.65rem 1.25rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-modal-cancel:hover {
+      border-color: var(--warm-gray-light);
+      color: var(--charcoal);
+    }
+    .btn-modal-submit {
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 0.65rem 1.35rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(45, 52, 54, 0.15);
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-modal-submit:hover {
+      background: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90, 125, 98, 0.25);
+    }
+
+    /* ─── Detail Modal ─── */
+    .detail-modal .modal-card {
+      max-width: 520px;
+    }
+    .detail-avatar {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .detail-header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .detail-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .detail-trade {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      display: inline-block;
+      margin-top: 0.3rem;
+    }
+    .detail-section {
+      margin-bottom: 1.5rem;
+    }
+    .detail-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      margin-bottom: 0.75rem;
+    }
+    .detail-info-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--cream-dark);
+      font-size: 0.85rem;
+      color: var(--charcoal);
+    }
+    .detail-info-row:last-child {
+      border-bottom: none;
+    }
+    .detail-info-row svg {
+      width: 16px; height: 16px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+    .detail-info-row a {
+      color: var(--charcoal);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .detail-info-row a:hover {
+      color: var(--sage-deep);
+    }
+    .detail-info-label {
+      font-size: 0.72rem;
+      color: var(--warm-gray);
+      min-width: 80px;
+    }
+    .detail-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+    .btn-detail-action {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-detail-action svg {
+      width: 16px; height: 16px;
+    }
+    .btn-detail-call {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .btn-detail-call:hover {
+      background: var(--sage);
+      color: var(--white);
+    }
+    .btn-detail-email {
+      background: var(--cream-dark);
+      color: var(--charcoal);
+    }
+    .btn-detail-email:hover {
+      background: var(--warm-gray-light);
+      color: var(--white);
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(1rem);
+      background: var(--sage-deep);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .contractor-card.new {
+      animation: cardSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 220px; }
+      .page-content { padding: 1.5rem 1.75rem 2rem; }
+      .topbar { padding: 0 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 1.25rem; }
+      .page-content { padding: 1.25rem 1.25rem 2rem; }
+      .stats-row { grid-template-columns: 1fr; }
+      .contractor-grid { grid-template-columns: 1fr; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .btn-add { align-self: stretch; justify-content: center; }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--cream-dark);
+        z-index: 100;
+        padding: 0.5rem 0.25rem;
+        justify-content: space-around;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-decoration: none;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--warm-gray);
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: color 0.2s;
+      }
+      .mobile-nav a.active {
+        color: var(--sage-deep);
+      }
+      .mobile-nav a svg { width: 22px; height: 22px; }
+      .main { padding-bottom: 70px; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="landing.html" class="sidebar-logo">Home<span>y</span></a>
+    <div class="sidebar-home">
+      <div class="sidebar-home-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        My Condo at Maple Street
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="tasks.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="contractors.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contractors
+      </a>
+      <a href="records.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Records
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="home-selector.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Switch Home
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Good morning</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h1 class="page-title">Contractors</h1>
+        <button class="btn-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Contractor
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon contractors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Total Contractors</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon trades">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Trades Covered</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon records">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Service Records</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contractor grid -->
+      <div class="contractor-grid">
+
+        <!-- CoolAir Services -->
+        <div class="contractor-card" data-contractor="coolair">
+          <div class="contractor-header">
+            <div class="contractor-avatar hvac">CS</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">CoolAir Services</div>
+              <span class="contractor-trade hvac">HVAC</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:5552341001">(555) 234-1001</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:coolair@email.com">coolair@email.com</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              ABC-1234
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: 90112345
+            </div>
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link">
+              4 service records
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- GreenThumb Landscaping -->
+        <div class="contractor-card" data-contractor="greenthumb">
+          <div class="contractor-header">
+            <div class="contractor-avatar landscaping">GL</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">GreenThumb Landscaping</div>
+              <span class="contractor-trade landscaping">Landscaping</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:5552341002">(555) 234-1002</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:green@email.com">green@email.com</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              XYZ-5678
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: 85067890
+            </div>
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link">
+              3 service records
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- BugShield Pros -->
+        <div class="contractor-card" data-contractor="bugshield">
+          <div class="contractor-header">
+            <div class="contractor-avatar pest-control">BP</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">BugShield Pros</div>
+              <span class="contractor-trade pest-control">Pest Control</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:5552341003">(555) 234-1003</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:bugs@email.com">bugs@email.com</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              PES-9012
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: 78123456
+            </div>
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link">
+              2 service records
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Mike's Plumbing -->
+        <div class="contractor-card" data-contractor="mikes">
+          <div class="contractor-header">
+            <div class="contractor-avatar plumbing">MP</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">Mike's Plumbing</div>
+              <span class="contractor-trade plumbing">Plumbing</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:5552341004">(555) 234-1004</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:mike@email.com">mike@email.com</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              PLM-3456
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: 82098765
+            </div>
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link">
+              1 service record
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bright Spark Electric -->
+        <div class="contractor-card" data-contractor="brightspark">
+          <div class="contractor-header">
+            <div class="contractor-avatar electrician">BS</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">Bright Spark Electric</div>
+              <span class="contractor-trade electrician">Electrician</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:5552341005">(555) 234-1005</a>
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              ELC-7890
+            </div>
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: 88045678
+            </div>
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link empty">
+              0 service records
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="tasks.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </a>
+    <a href="contractors.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Contractors
+    </a>
+    <a href="records.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Records
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- Add Contractor Modal -->
+  <div class="modal-backdrop" id="addContractorModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">New Contractor</h2>
+        <button class="modal-close" id="modalClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="addContractorForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="contractorName">Company / Name</label>
+          <input class="form-input" type="text" id="contractorName" placeholder="e.g. CoolAir Services" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trade</label>
+          <input type="hidden" id="contractorTrade" required>
+          <div class="custom-select" id="tradeSelect">
+            <button type="button" class="custom-select-trigger placeholder" id="tradeTrigger">Select trade</button>
+            <div class="custom-select-dropdown">
+              <div class="custom-select-option" data-value="HVAC">HVAC</div>
+              <div class="custom-select-option" data-value="Landscaping">Landscaping</div>
+              <div class="custom-select-option" data-value="Pest Control">Pest Control</div>
+              <div class="custom-select-option" data-value="Plumbing">Plumbing</div>
+              <div class="custom-select-option" data-value="Electrician">Electrician</div>
+              <div class="custom-select-option" data-value="General">General</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="contractorPhone">Phone</label>
+            <input class="form-input" type="tel" id="contractorPhone" placeholder="(555) 234-1006">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractorEmail">Email</label>
+            <input class="form-input" type="email" id="contractorEmail" placeholder="name@email.com">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="contractorPlate">Vehicle Plate</label>
+            <input class="form-input" type="text" id="contractorPlate" placeholder="e.g. ABC-1234">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractorId">ID Number</label>
+            <input class="form-input" type="text" id="contractorId" placeholder="e.g. 90112345">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn-modal-submit">Add Contractor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contractor Detail Modal -->
+  <div class="modal-backdrop detail-modal" id="detailModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Contractor Details</h2>
+        <button class="modal-close" id="detailClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // ─── Date/time ───
+    function updateDateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+
+      timeEl.textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      dateEl.textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const hour = now.getHours();
+      const greetingEl = document.querySelector('.topbar-greeting');
+      if (hour < 12) greetingEl.textContent = 'Good morning';
+      else if (hour < 17) greetingEl.textContent = 'Good afternoon';
+      else greetingEl.textContent = 'Good evening';
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // ─── Contractor data ───
+    const contractors = {
+      coolair: {
+        name: 'CoolAir Services', initials: 'CS', trade: 'HVAC', tradeClass: 'hvac',
+        phone: '(555) 234-1001', email: 'coolair@email.com', plate: 'ABC-1234', id: '90112345', records: 4
+      },
+      greenthumb: {
+        name: 'GreenThumb Landscaping', initials: 'GL', trade: 'Landscaping', tradeClass: 'landscaping',
+        phone: '(555) 234-1002', email: 'green@email.com', plate: 'XYZ-5678', id: '85067890', records: 3
+      },
+      bugshield: {
+        name: 'BugShield Pros', initials: 'BP', trade: 'Pest Control', tradeClass: 'pest-control',
+        phone: '(555) 234-1003', email: 'bugs@email.com', plate: 'PES-9012', id: '78123456', records: 2
+      },
+      mikes: {
+        name: "Mike's Plumbing", initials: 'MP', trade: 'Plumbing', tradeClass: 'plumbing',
+        phone: '(555) 234-1004', email: 'mike@email.com', plate: 'PLM-3456', id: '82098765', records: 1
+      },
+      brightspark: {
+        name: 'Bright Spark Electric', initials: 'BS', trade: 'Electrician', tradeClass: 'electrician',
+        phone: '(555) 234-1005', email: null, plate: 'ELC-7890', id: '88045678', records: 0
+      }
+    };
+
+    // ─── Trade select ───
+    const tradeSelect = document.getElementById('tradeSelect');
+    const tradeTrigger = document.getElementById('tradeTrigger');
+    const tradeHidden = document.getElementById('contractorTrade');
+    const tradeOptions = tradeSelect.querySelectorAll('.custom-select-option');
+
+    tradeTrigger.addEventListener('click', () => {
+      tradeSelect.classList.toggle('open');
+    });
+    tradeOptions.forEach(opt => {
+      opt.addEventListener('click', () => {
+        tradeTrigger.textContent = opt.dataset.value;
+        tradeTrigger.classList.remove('placeholder');
+        tradeHidden.value = opt.dataset.value;
+        tradeOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        tradeSelect.classList.remove('open');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!tradeSelect.contains(e.target)) tradeSelect.classList.remove('open');
+    });
+
+    // ─── Add Contractor Modal ───
+    const addModal = document.getElementById('addContractorModal');
+    const addBtn = document.querySelector('.btn-add');
+    const closeBtn = document.getElementById('modalClose');
+    const cancelBtn = document.getElementById('modalCancel');
+    const addForm = document.getElementById('addContractorForm');
+
+    function openAddModal() {
+      addModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('contractorName').focus();
+    }
+
+    function closeAddModal() {
+      addModal.classList.remove('active');
+      document.body.style.overflow = '';
+      addForm.reset();
+      tradeTrigger.textContent = 'Select trade';
+      tradeTrigger.classList.add('placeholder');
+      tradeHidden.value = '';
+      tradeOptions.forEach(o => o.classList.remove('selected'));
+      tradeSelect.classList.remove('open');
+    }
+
+    addBtn.addEventListener('click', openAddModal);
+    closeBtn.addEventListener('click', closeAddModal);
+    cancelBtn.addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    function getTradeClass(trade) {
+      const map = { 'HVAC': 'hvac', 'Landscaping': 'landscaping', 'Pest Control': 'pest-control', 'Plumbing': 'plumbing', 'Electrician': 'electrician', 'General': 'hvac' };
+      return map[trade] || 'hvac';
+    }
+
+    function getInitials(name) {
+      return name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('contractorName').value.trim();
+      const trade = tradeHidden.value;
+      const phone = document.getElementById('contractorPhone').value.trim();
+      const email = document.getElementById('contractorEmail').value.trim();
+      const plate = document.getElementById('contractorPlate').value.trim();
+      const idNum = document.getElementById('contractorId').value.trim();
+
+      if (!name || !trade) return;
+
+      const initials = getInitials(name);
+      const tradeClass = getTradeClass(trade);
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+
+      // Store in data
+      contractors[slug] = {
+        name, initials, trade, tradeClass,
+        phone: phone || null, email: email || null,
+        plate: plate || null, id: idNum || null, records: 0
+      };
+
+      const phoneHTML = phone ? `
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:${phone.replace(/\D/g, '')}">${phone}</a>
+            </div>` : '';
+      const emailHTML = email ? `
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:${email}">${email}</a>
+            </div>` : '';
+      const plateHTML = plate ? `
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+              ${plate}
+            </div>` : '';
+      const idHTML = idNum ? `
+            <div class="detail-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ID: ${idNum}
+            </div>` : '';
+
+      const cardHTML = `
+        <div class="contractor-card new" data-contractor="${slug}">
+          <div class="contractor-header">
+            <div class="contractor-avatar ${tradeClass}">${initials}</div>
+            <div class="contractor-identity">
+              <div class="contractor-name">${name}</div>
+              <span class="contractor-trade ${tradeClass}">${trade}</span>
+            </div>
+          </div>
+          <div class="contractor-details">
+            ${phoneHTML}${emailHTML}${plateHTML}${idHTML}
+          </div>
+          <div class="contractor-footer">
+            <a href="records.html" class="records-link empty">
+              0 service records
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>`;
+
+      document.querySelector('.contractor-grid').insertAdjacentHTML('afterbegin', cardHTML);
+
+      // Update stats
+      const statNumbers = document.querySelectorAll('.stat-number');
+      statNumbers[0].textContent = parseInt(statNumbers[0].textContent) + 1;
+
+      closeAddModal();
+      showToast('Contractor added successfully');
+    });
+
+    // ─── Contractor Detail Modal ───
+    const detailModal = document.getElementById('detailModal');
+    const detailClose = document.getElementById('detailClose');
+    const detailContent = document.getElementById('detailContent');
+
+    function openDetailModal(slug) {
+      const c = contractors[slug];
+      if (!c) return;
+
+      const phoneRow = c.phone ? `
+        <div class="detail-info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="detail-info-label">Phone</span>
+          <a href="tel:${c.phone.replace(/\D/g, '')}">${c.phone}</a>
+        </div>` : '';
+      const emailRow = c.email ? `
+        <div class="detail-info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span class="detail-info-label">Email</span>
+          <a href="mailto:${c.email}">${c.email}</a>
+        </div>` : '';
+      const plateRow = c.plate ? `
+        <div class="detail-info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 18h9"/></svg>
+          <span class="detail-info-label">Vehicle</span>
+          <span>${c.plate}</span>
+        </div>` : '';
+      const idRow = c.id ? `
+        <div class="detail-info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="detail-info-label">ID</span>
+          <span>${c.id}</span>
+        </div>` : '';
+
+      const callBtn = c.phone ? `
+        <a href="tel:${c.phone.replace(/\D/g, '')}" class="btn-detail-action btn-detail-call">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Call
+        </a>` : '';
+      const emailBtn = c.email ? `
+        <a href="mailto:${c.email}" class="btn-detail-action btn-detail-email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </a>` : '';
+
+      const recordsText = c.records === 1 ? '1 service record' : `${c.records} service records`;
+
+      detailContent.innerHTML = `
+        <div class="detail-header-row">
+          <div class="detail-avatar ${c.tradeClass}">${c.initials}</div>
+          <div>
+            <div class="detail-name">${c.name}</div>
+            <span class="detail-trade ${c.tradeClass}">${c.trade}</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Contact Information</div>
+          ${phoneRow}${emailRow}
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Identification</div>
+          ${plateRow}${idRow}
+          <div class="detail-info-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="detail-info-label">Records</span>
+            <a href="records.html" style="color:var(--sage); font-weight:600;">${recordsText}</a>
+          </div>
+        </div>
+        <div class="detail-actions">
+          ${callBtn}${emailBtn}
+        </div>`;
+
+      detailModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+      detailModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    detailClose.addEventListener('click', closeDetailModal);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+
+    // Card click → open detail (ignore clicks on links inside cards)
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const card = e.target.closest('.contractor-card');
+      if (!card) return;
+      const slug = card.dataset.contractor;
+      if (slug) openDetailModal(slug);
+    });
+
+    // Escape to close any open modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (addModal.classList.contains('active')) closeAddModal();
+        if (detailModal.classList.contains('active')) closeDetailModal();
+      }
+    });
+
+    // ─── Toast ───
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast';
+    toastEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span></span>';
+    document.body.appendChild(toastEl);
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.querySelector('span').textContent = msg;
+      toastEl.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2500);
+    }
+  </script>
+</body>
+</html>

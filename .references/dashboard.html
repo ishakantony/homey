@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+      --sidebar-w: 260px;
+      --topbar-h: 72px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 600px; height: 600px;
+      background: var(--sage-light);
+      top: -200px; right: -150px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 500px; height: 500px;
+      background: var(--terracotta-light);
+      bottom: -180px; left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 350px; height: 350px;
+      background: var(--sage-light);
+      top: 40%; right: 20%;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--cream-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.1s forwards;
+    }
+
+    .sidebar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 0 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar-logo span { color: var(--sage); }
+
+    .sidebar-home {
+      padding: 0 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .sidebar-home-name {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+    .sidebar-home-name svg {
+      width: 13px; height: 13px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 0.75rem;
+    }
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      padding: 0 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      color: var(--warm-gray);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .nav-item.active {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 0 0.75rem;
+      border-top: 1px solid var(--cream-dark);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-footer .nav-item svg {
+      width: 18px; height: 18px;
+    }
+
+    /* ─── Main content ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(251, 248, 243, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(243, 237, 228, 0.6);
+      opacity: 0;
+      animation: fadeIn 0.6s 0.2s forwards;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .topbar-date {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .refresh-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      color: var(--warm-gray-light);
+      font-weight: 500;
+    }
+    .refresh-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--sage);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    .topbar-time {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Dashboard content ─── */
+    .dashboard {
+      padding: 2rem 2.5rem 3rem;
+    }
+
+    /* ─── Stats row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.overdue {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .stat-icon.today {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .stat-icon.upcoming {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    /* stagger stats */
+    .stat-card { opacity: 0; animation: fadeSlideUp 0.6s forwards; }
+    .stat-card:nth-child(1) { animation-delay: 0.3s; }
+    .stat-card:nth-child(2) { animation-delay: 0.4s; }
+    .stat-card:nth-child(3) { animation-delay: 0.5s; }
+
+    /* ─── Section ─── */
+    .section {
+      margin-bottom: 2.25rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s forwards;
+    }
+    .section:nth-of-type(1) { animation-delay: 0.5s; }
+    .section:nth-of-type(2) { animation-delay: 0.6s; }
+    .section:nth-of-type(3) { animation-delay: 0.7s; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .section-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .section-dot.overdue { background: var(--terracotta); }
+    .section-dot.today { background: var(--sage); }
+    .section-dot.upcoming { background: var(--warm-gray-light); }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--charcoal);
+    }
+    .section-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--warm-gray-light);
+      background: var(--cream-dark);
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+    }
+    .section-view-all {
+      margin-left: auto;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sage);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .section-view-all:hover {
+      color: var(--sage-deep);
+    }
+
+    /* ─── Task cards grid ─── */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 0.875rem;
+    }
+
+    .task-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.035);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 4px;
+    }
+    .task-card.overdue::before { background: var(--terracotta); }
+    .task-card.today::before { background: var(--sage); }
+    .task-card.upcoming::before { background: var(--cream-dark); }
+
+    .task-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .task-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      line-height: 1.35;
+    }
+    .task-freq {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .task-card.overdue .task-freq {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .task-card.today .task-freq {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .task-card.upcoming .task-freq {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+
+    .task-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .task-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      color: var(--warm-gray);
+    }
+    .task-meta-item svg {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      color: var(--warm-gray-light);
+    }
+    .task-meta-item a {
+      color: var(--sage);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .task-meta-item a:hover {
+      color: var(--sage-deep);
+    }
+    .task-overdue-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+
+    .task-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+    .btn-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 1rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--cream-dark);
+      background: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--warm-gray);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-done:hover {
+      border-color: var(--sage);
+      color: var(--sage-deep);
+      background: var(--sage-light);
+    }
+    .btn-done svg { width: 14px; height: 14px; }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── Mark done animation ─── */
+    .task-card.marking-done {
+      animation: markDone 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    @keyframes markDone {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.97); }
+      100% { opacity: 0; transform: scale(0.95); height: 0; padding: 0; margin: 0; overflow: hidden; }
+    }
+    .btn-done.done {
+      border-color: var(--sage);
+      color: var(--sage-deep);
+      background: var(--sage-light);
+    }
+    .section-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--warm-gray-light);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 220px; }
+      .dashboard { padding: 1.5rem 1.75rem 2rem; }
+      .topbar { padding: 0 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 1.25rem; }
+      .dashboard { padding: 1.25rem 1.25rem 2rem; }
+      .stats-row { grid-template-columns: 1fr; }
+      .task-grid { grid-template-columns: 1fr; }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--cream-dark);
+        z-index: 100;
+        padding: 0.5rem 0.25rem;
+        justify-content: space-around;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-decoration: none;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--warm-gray);
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: color 0.2s;
+      }
+      .mobile-nav a.active {
+        color: var(--sage-deep);
+      }
+      .mobile-nav a svg { width: 22px; height: 22px; }
+      .main { padding-bottom: 70px; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="landing.html" class="sidebar-logo">Home<span>y</span></a>
+    <div class="sidebar-home">
+      <div class="sidebar-home-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        My Condo at Maple Street
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+        <span class="nav-badge">2</span>
+      </a>
+      <a href="tasks.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="contractors.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contractors
+      </a>
+      <a href="records.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Records
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="home-selector.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Switch Home
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Good morning</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="refresh-indicator">
+          <div class="refresh-dot"></div>
+          <span id="refreshLabel">Updated just now</span>
+        </div>
+        <div class="topbar-time" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon overdue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon today">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Due Today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon upcoming">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Upcoming</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot overdue"></div>
+          <h2 class="section-title">Overdue</h2>
+          <span class="section-count">2 tasks</span>
+          <a href="tasks.html" class="section-view-all">View all &rarr;</a>
+        </div>
+        <div class="task-grid">
+          <!-- HVAC Filter -->
+          <div class="task-card overdue" data-task="hvac-filter">
+            <div class="task-card-top">
+              <div class="task-name">HVAC Filter Replacement</div>
+              <span class="task-freq">Monthly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-overdue-label">3 days overdue</span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Mar 31
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <a href="contractors.html">CoolAir Services</a>
+              </span>
+            </div>
+            <div class="task-card-actions">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Gutter Cleaning -->
+          <div class="task-card overdue" data-task="gutter-cleaning">
+            <div class="task-card-top">
+              <div class="task-name">Gutter Cleaning</div>
+              <span class="task-freq">Yearly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-overdue-label">1 week overdue</span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Mar 27
+              </span>
+            </div>
+            <div class="task-card-actions">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Due Today section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot today"></div>
+          <h2 class="section-title">Due Today</h2>
+          <span class="section-count">2 tasks</span>
+          <a href="tasks.html" class="section-view-all">View all &rarr;</a>
+        </div>
+        <div class="task-grid">
+          <!-- Lawn Mowing -->
+          <div class="task-card today" data-task="lawn-mowing">
+            <div class="task-card-top">
+              <div class="task-name">Lawn Mowing</div>
+              <span class="task-freq">Weekly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Today
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <a href="contractors.html">GreenThumb Landscaping</a>
+              </span>
+            </div>
+            <div class="task-card-actions">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Smoke Detectors -->
+          <div class="task-card today" data-task="smoke-detectors">
+            <div class="task-card-top">
+              <div class="task-name">Check Smoke Detectors</div>
+              <span class="task-freq">Monthly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Today
+              </span>
+            </div>
+            <div class="task-card-actions">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot upcoming"></div>
+          <h2 class="section-title">Upcoming</h2>
+          <span class="section-count">3 tasks</span>
+          <a href="tasks.html" class="section-view-all">View all &rarr;</a>
+        </div>
+        <div class="task-grid">
+          <!-- Pest Control -->
+          <div class="task-card upcoming" data-task="pest-control">
+            <div class="task-card-top">
+              <div class="task-name">Pest Control Inspection</div>
+              <span class="task-freq">Quarterly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Apr 8
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <a href="contractors.html">BugShield Pest Co.</a>
+              </span>
+            </div>
+          </div>
+          <!-- Deep Clean Kitchen -->
+          <div class="task-card upcoming" data-task="deep-clean-kitchen">
+            <div class="task-card-top">
+              <div class="task-name">Deep Clean Kitchen</div>
+              <span class="task-freq">Monthly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Apr 13
+              </span>
+            </div>
+          </div>
+          <!-- Water Heater Flush -->
+          <div class="task-card upcoming" data-task="water-heater-flush">
+            <div class="task-card-top">
+              <div class="task-name">Water Heater Flush</div>
+              <span class="task-freq">Yearly</span>
+            </div>
+            <div class="task-card-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Apr 17
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <a href="contractors.html">QuickFlow Plumbing</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav">
+    <a href="dashboard.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Home
+    </a>
+    <a href="tasks.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </a>
+    <a href="contractors.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Contacts
+    </a>
+    <a href="records.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Records
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <script>
+    // ─── Live clock & date ───
+    function updateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      }
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ─── Time-based greeting ───
+    (function() {
+      const h = new Date().getHours();
+      const greeting = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+      const el = document.querySelector('.topbar-greeting');
+      if (el) el.textContent = greeting;
+    })();
+
+    // ─── Auto-refresh indicator ───
+    let lastRefresh = Date.now();
+    function updateRefreshLabel() {
+      const seconds = Math.floor((Date.now() - lastRefresh) / 1000);
+      const label = document.getElementById('refreshLabel');
+      if (!label) return;
+      if (seconds < 5) label.textContent = 'Updated just now';
+      else if (seconds < 60) label.textContent = `Updated ${seconds}s ago`;
+      else label.textContent = `Updated ${Math.floor(seconds / 60)}m ago`;
+    }
+    setInterval(updateRefreshLabel, 5000);
+    // Simulate auto-refresh every 30s
+    setInterval(function() {
+      lastRefresh = Date.now();
+      updateRefreshLabel();
+    }, 30000);
+
+    // ─── Mark done functionality ───
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('.btn-done');
+      if (!btn) return;
+      e.stopPropagation();
+
+      const card = btn.closest('.task-card');
+      if (!card || card.classList.contains('marking-done')) return;
+
+      // Visual feedback on button
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Done!';
+      btn.classList.add('done');
+
+      // Determine which section this card belongs to
+      const section = card.closest('.section');
+      const sectionIndex = Array.from(document.querySelectorAll('.section')).indexOf(section);
+
+      // Animate card out
+      setTimeout(function() {
+        card.classList.add('marking-done');
+
+        setTimeout(function() {
+          card.remove();
+
+          // Update section count
+          const grid = section.querySelector('.task-grid');
+          const remaining = grid.querySelectorAll('.task-card').length;
+          const countEl = section.querySelector('.section-count');
+          countEl.textContent = remaining + ' task' + (remaining !== 1 ? 's' : '');
+
+          // Update stat card number
+          const statNumbers = document.querySelectorAll('.stat-number');
+          if (statNumbers[sectionIndex]) {
+            statNumbers[sectionIndex].textContent = remaining;
+          }
+
+          // Show empty state if section is empty
+          if (remaining === 0) {
+            grid.innerHTML = '<div class="section-empty">All caught up!</div>';
+          }
+        }, 500);
+      }, 400);
+    });
+
+    // ─── Task card click navigation ───
+    document.addEventListener('click', function(e) {
+      const card = e.target.closest('.task-card');
+      if (!card) return;
+      // Don't navigate if clicking the button
+      if (e.target.closest('.btn-done') || e.target.closest('.task-card-actions')) return;
+
+      const slug = card.dataset.task;
+      if (slug) {
+        window.location.href = 'task-detail.html?task=' + slug;
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Detail — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+      --sidebar-w: 260px;
+      --topbar-h: 72px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 600px; height: 600px;
+      background: var(--sage-light);
+      top: -200px; right: -150px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 500px; height: 500px;
+      background: var(--terracotta-light);
+      bottom: -180px; left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 350px; height: 350px;
+      background: var(--sage-light);
+      top: 40%; right: 20%;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--cream-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.1s forwards;
+    }
+    .sidebar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 0 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar-logo span { color: var(--sage); }
+    .sidebar-home {
+      padding: 0 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .sidebar-home-name {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+    .sidebar-home-name svg {
+      width: 13px; height: 13px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 0.75rem;
+    }
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      padding: 0 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      color: var(--warm-gray);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .nav-item.active {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      padding: 0 0.75rem;
+      border-top: 1px solid var(--cream-dark);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-footer .nav-item svg {
+      width: 18px; height: 18px;
+    }
+
+    /* ─── Main content ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(251, 248, 243, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(243, 237, 228, 0.6);
+      opacity: 0;
+      animation: fadeIn 0.6s 0.2s forwards;
+    }
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .topbar-date {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-time {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Page content ─── */
+    .page-content {
+      padding: 2rem 2.5rem 3rem;
+      max-width: 720px;
+    }
+
+    /* ─── Back link ─── */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--warm-gray);
+      text-decoration: none;
+      margin-bottom: 1.75rem;
+      transition: color 0.2s;
+      opacity: 0;
+      animation: fadeSlideUp 0.5s 0.3s forwards;
+    }
+    .back-link:hover { color: var(--sage-deep); }
+    .back-link svg { width: 16px; height: 16px; }
+
+    /* ─── Detail card ─── */
+    .detail-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.4s forwards;
+    }
+    .detail-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 5px;
+    }
+    .detail-card.overdue::before { background: var(--terracotta); }
+    .detail-card.today::before { background: var(--sage); }
+    .detail-card.upcoming::before { background: var(--cream-dark); }
+
+    .detail-header {
+      margin-bottom: 1.75rem;
+    }
+    .detail-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--charcoal);
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+    .detail-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+    }
+    .badge.overdue {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .badge.today {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .badge.upcoming {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .badge.freq {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+
+    /* ─── Detail fields ─── */
+    .detail-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .detail-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+    .detail-field-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .detail-field-icon svg {
+      width: 18px; height: 18px;
+      color: var(--warm-gray);
+    }
+    .detail-field-content {
+      display: flex;
+      flex-direction: column;
+      padding-top: 0.15rem;
+    }
+    .detail-field-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--warm-gray-light);
+      margin-bottom: 0.15rem;
+    }
+    .detail-field-value {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+    .detail-field-value a {
+      color: var(--sage);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .detail-field-value a:hover { color: var(--sage-deep); }
+
+    /* ─── Mark done button ─── */
+    .detail-actions {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+    .btn-mark-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--cream-dark);
+      background: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--warm-gray);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-mark-done:hover {
+      border-color: var(--sage);
+      color: var(--sage-deep);
+      background: var(--sage-light);
+    }
+    .btn-mark-done.done {
+      border-color: var(--sage);
+      color: var(--sage-deep);
+      background: var(--sage-light);
+      pointer-events: none;
+    }
+    .btn-mark-done svg { width: 16px; height: 16px; }
+
+    /* ─── History section ─── */
+    .history-section {
+      margin-top: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.55s forwards;
+    }
+    .history-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--charcoal);
+      margin-bottom: 1rem;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--cream-dark);
+      position: relative;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+    .history-dot.missed {
+      background: var(--terracotta-light);
+      border: 2px solid var(--terracotta);
+    }
+    .history-content {
+      flex: 1;
+    }
+    .history-date {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 0.15rem;
+    }
+    .history-note {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+    }
+    .history-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--warm-gray-light);
+      font-size: 0.88rem;
+    }
+
+    /* ─── Not found state ─── */
+    .not-found {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .not-found h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--charcoal);
+      margin-bottom: 0.5rem;
+    }
+    .not-found p {
+      font-size: 0.88rem;
+      color: var(--warm-gray);
+      margin-bottom: 1.5rem;
+    }
+    .not-found a {
+      color: var(--sage);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .not-found a:hover { color: var(--sage-deep); }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 220px; }
+      .page-content { padding: 1.5rem 1.75rem 2rem; }
+      .topbar { padding: 0 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 1.25rem; }
+      .page-content { padding: 1.25rem 1.25rem 2rem; }
+      .detail-card { padding: 1.5rem; }
+      .detail-title { font-size: 1.35rem; }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--cream-dark);
+        z-index: 100;
+        padding: 0.5rem 0.25rem;
+        justify-content: space-around;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-decoration: none;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--warm-gray);
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: color 0.2s;
+      }
+      .mobile-nav a.active { color: var(--sage-deep); }
+      .mobile-nav a svg { width: 22px; height: 22px; }
+      .main { padding-bottom: 70px; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="landing.html" class="sidebar-logo">Home<span>y</span></a>
+    <div class="sidebar-home">
+      <div class="sidebar-home-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        My Condo at Maple Street
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="tasks.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="contractors.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contractors
+      </a>
+      <a href="records.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Records
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="home-selector.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Switch Home
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Good morning</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content" id="pageContent">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Home
+    </a>
+    <a href="tasks.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </a>
+    <a href="contractors.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Contacts
+    </a>
+    <a href="records.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Records
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <script>
+    // ─── Live clock & date ───
+    function updateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      }
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ─── Time-based greeting ───
+    (function() {
+      const h = new Date().getHours();
+      const greeting = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+      const el = document.querySelector('.topbar-greeting');
+      if (el) el.textContent = greeting;
+    })();
+
+    // ─── Task data ───
+    const tasks = {
+      'hvac-filter': {
+        name: 'HVAC Filter Replacement',
+        status: 'overdue',
+        statusLabel: '3 days overdue',
+        frequency: 'Monthly',
+        dueDate: 'March 31, 2026',
+        contractor: 'CoolAir Services',
+        description: 'Replace the HVAC air filter to maintain air quality and system efficiency. Use a MERV 8-11 rated filter for residential systems.',
+        history: [
+          { date: 'Feb 28, 2026', note: 'Replaced with MERV-11 filter' },
+          { date: 'Jan 31, 2026', note: 'Replaced by CoolAir Services during routine visit' },
+          { date: 'Dec 30, 2025', note: 'Replaced — noted slight dust buildup on return vent' }
+        ]
+      },
+      'gutter-cleaning': {
+        name: 'Gutter Cleaning',
+        status: 'overdue',
+        statusLabel: '1 week overdue',
+        frequency: 'Yearly',
+        dueDate: 'March 27, 2026',
+        contractor: null,
+        description: 'Clean all gutters and downspouts to prevent water damage and ensure proper drainage away from the foundation.',
+        history: [
+          { date: 'Mar 15, 2025', note: 'Full gutter cleanout — removed leaf buildup from fall' },
+          { date: 'Mar 20, 2024', note: 'Cleaned and inspected, no repairs needed' }
+        ]
+      },
+      'lawn-mowing': {
+        name: 'Lawn Mowing',
+        status: 'today',
+        statusLabel: 'Due today',
+        frequency: 'Weekly',
+        dueDate: 'April 3, 2026',
+        contractor: 'GreenThumb Landscaping',
+        description: 'Mow front and back lawn, edge walkways, and blow clippings from driveway and sidewalks.',
+        history: [
+          { date: 'Mar 27, 2026', note: 'Mowed by GreenThumb — spring growth starting' },
+          { date: 'Mar 20, 2026', note: 'Mowed, applied early spring fertilizer' },
+          { date: 'Mar 13, 2026', note: 'First mow of the season' }
+        ]
+      },
+      'smoke-detectors': {
+        name: 'Check Smoke Detectors',
+        status: 'today',
+        statusLabel: 'Due today',
+        frequency: 'Monthly',
+        dueDate: 'April 3, 2026',
+        contractor: null,
+        description: 'Test all smoke and carbon monoxide detectors by pressing the test button. Replace batteries if the chirp alert has sounded.',
+        history: [
+          { date: 'Mar 3, 2026', note: 'All 5 detectors tested — working properly' },
+          { date: 'Feb 3, 2026', note: 'Tested. Replaced battery in hallway unit' },
+          { date: 'Jan 3, 2026', note: 'All detectors tested OK' }
+        ]
+      },
+      'pest-control': {
+        name: 'Pest Control Inspection',
+        status: 'upcoming',
+        statusLabel: 'Due in 5 days',
+        frequency: 'Quarterly',
+        dueDate: 'April 8, 2026',
+        contractor: 'BugShield Pest Co.',
+        description: 'Quarterly perimeter treatment and interior inspection for common pests. Check for signs of termites, ants, and rodents.',
+        history: [
+          { date: 'Jan 10, 2026', note: 'Perimeter spray applied, no interior issues found' },
+          { date: 'Oct 8, 2025', note: 'Treated minor ant activity near kitchen — resolved' },
+          { date: 'Jul 5, 2025', note: 'Routine inspection, all clear' }
+        ]
+      },
+      'deep-clean-kitchen': {
+        name: 'Deep Clean Kitchen',
+        status: 'upcoming',
+        statusLabel: 'Due in 10 days',
+        frequency: 'Monthly',
+        dueDate: 'April 13, 2026',
+        contractor: null,
+        description: 'Deep clean all kitchen appliances, degrease range hood and stovetop, clean inside oven, wipe cabinet fronts, and sanitize countertops.',
+        history: [
+          { date: 'Mar 14, 2026', note: 'Full deep clean — descaled coffee maker and kettle' },
+          { date: 'Feb 12, 2026', note: 'Cleaned oven and range hood, wiped all surfaces' }
+        ]
+      },
+      'water-heater-flush': {
+        name: 'Water Heater Flush',
+        status: 'upcoming',
+        statusLabel: 'Due in 14 days',
+        frequency: 'Yearly',
+        dueDate: 'April 17, 2026',
+        contractor: 'QuickFlow Plumbing',
+        description: 'Flush the water heater tank to remove sediment buildup. Inspect the anode rod and replace if corroded. Check the T&P relief valve.',
+        history: [
+          { date: 'Apr 20, 2025', note: 'Flushed by QuickFlow — moderate sediment, anode rod OK' },
+          { date: 'Apr 18, 2024', note: 'Flushed, replaced anode rod (corroded)' }
+        ]
+      },
+      'roof-inspection': {
+        name: 'Roof Inspection',
+        status: 'upcoming',
+        statusLabel: 'Due in 28 days',
+        frequency: 'Yearly',
+        dueDate: 'May 1, 2026',
+        contractor: null,
+        description: 'Inspect roof shingles, flashing, and gutters for damage or wear. Check for signs of leaks in the attic. Clear any debris from valleys and drainage paths.',
+        history: [
+          { date: 'May 5, 2025', note: 'Annual inspection — all clear, minor granule loss on south-facing shingles' },
+          { date: 'May 2, 2024', note: 'Inspected after spring storms, replaced two damaged shingles' }
+        ]
+      }
+    };
+
+    // ─── Render page ───
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('task');
+    const task = slug ? tasks[slug] : null;
+    const pageContent = document.getElementById('pageContent');
+
+    if (!task) {
+      document.title = 'Task Not Found — Homey';
+      pageContent.innerHTML = `
+        <div class="not-found">
+          <h2>Task not found</h2>
+          <p>The task you're looking for doesn't exist or has been removed.</p>
+          <a href="dashboard.html">&larr; Back to Dashboard</a>
+        </div>`;
+    } else {
+      document.title = task.name + ' — Homey';
+
+      const contractorField = task.contractor ? `
+        <div class="detail-field">
+          <div class="detail-field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="detail-field-content">
+            <div class="detail-field-label">Contractor</div>
+            <div class="detail-field-value"><a href="contractors.html">${task.contractor}</a></div>
+          </div>
+        </div>` : '';
+
+      const historyItems = task.history.map(h => `
+        <div class="history-item">
+          <div class="history-dot"></div>
+          <div class="history-content">
+            <div class="history-date">${h.date}</div>
+            <div class="history-note">${h.note}</div>
+          </div>
+        </div>`).join('');
+
+      pageContent.innerHTML = `
+        <a href="dashboard.html" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Dashboard
+        </a>
+
+        <div class="detail-card ${task.status}">
+          <div class="detail-header">
+            <h1 class="detail-title">${task.name}</h1>
+            <div class="detail-badges">
+              <span class="badge ${task.status}">${task.statusLabel}</span>
+              <span class="badge freq">${task.frequency}</span>
+            </div>
+          </div>
+
+          <div class="detail-fields">
+            <div class="detail-field">
+              <div class="detail-field-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="detail-field-content">
+                <div class="detail-field-label">Due Date</div>
+                <div class="detail-field-value">${task.dueDate}</div>
+              </div>
+            </div>
+
+            <div class="detail-field">
+              <div class="detail-field-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <div class="detail-field-content">
+                <div class="detail-field-label">Description</div>
+                <div class="detail-field-value">${task.description}</div>
+              </div>
+            </div>
+
+            ${contractorField}
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn-mark-done" id="markDoneBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Mark as done
+            </button>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <h2 class="history-title">Maintenance History</h2>
+          <div class="history-list">
+            ${historyItems}
+          </div>
+        </div>`;
+
+      // ─── Mark done button ───
+      document.getElementById('markDoneBtn').addEventListener('click', function() {
+        this.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Done!';
+        this.classList.add('done');
+      });
+    }
+  </script>
+
+</body>
+</html>

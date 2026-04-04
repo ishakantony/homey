@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks — Homey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF8F3;
+      --cream-dark: #F3EDE4;
+      --sage: #7C9A82;
+      --sage-light: #E8F0E9;
+      --sage-deep: #5A7D62;
+      --terracotta: #C67B5C;
+      --terracotta-light: #F2DDD3;
+      --charcoal: #2D3436;
+      --warm-gray: #8B8680;
+      --warm-gray-light: #B5B0A9;
+      --white: #FFFFFF;
+      --sidebar-w: 260px;
+      --topbar-h: 72px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Floating background shapes ─── */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .bg-shape.one {
+      width: 600px; height: 600px;
+      background: var(--sage-light);
+      top: -200px; right: -150px;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-shape.two {
+      width: 500px; height: 500px;
+      background: var(--terracotta-light);
+      bottom: -180px; left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    .bg-shape.three {
+      width: 350px; height: 350px;
+      background: var(--sage-light);
+      top: 40%; right: 20%;
+      animation: float 18s ease-in-out infinite 3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--cream-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      opacity: 0;
+      animation: fadeIn 0.6s 0.1s forwards;
+    }
+
+    .sidebar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 0 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar-logo span { color: var(--sage); }
+
+    .sidebar-home {
+      padding: 0 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .sidebar-home-name {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+    .sidebar-home-name svg {
+      width: 13px; height: 13px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 0.75rem;
+    }
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-gray-light);
+      padding: 0 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      color: var(--warm-gray);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .nav-item.active {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 0 0.75rem;
+      border-top: 1px solid var(--cream-dark);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-footer .nav-item svg {
+      width: 18px; height: 18px;
+    }
+
+    /* ─── Main content ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(251, 248, 243, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(243, 237, 228, 0.6);
+      opacity: 0;
+      animation: fadeIn 0.6s 0.2s forwards;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .topbar-date {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-time {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Page content ─── */
+    .page-content {
+      padding: 2rem 2.5rem 3rem;
+    }
+
+    /* ─── Page header ─── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.3s forwards;
+    }
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      color: var(--charcoal);
+    }
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 0.7rem 1.35rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: 0 4px 20px rgba(45, 52, 54, 0.15);
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+    .btn-add:hover {
+      background: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90, 125, 98, 0.25);
+    }
+    .btn-add:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(45, 52, 54, 0.15);
+    }
+    .btn-add svg {
+      width: 16px; height: 16px;
+      transition: transform 0.3s;
+    }
+    .btn-add:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* ─── Stats row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.overdue {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .stat-icon.due-soon {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .stat-icon.total {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    /* stagger stats */
+    .stat-card { opacity: 0; animation: fadeSlideUp 0.6s forwards; }
+    .stat-card:nth-child(1) { animation-delay: 0.35s; }
+    .stat-card:nth-child(2) { animation-delay: 0.45s; }
+    .stat-card:nth-child(3) { animation-delay: 0.55s; }
+
+    /* ─── Section ─── */
+    .section {
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s forwards;
+    }
+    .section:nth-of-type(1) { animation-delay: 0.55s; }
+    .section:nth-of-type(2) { animation-delay: 0.65s; }
+    .section:nth-of-type(3) { animation-delay: 0.75s; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .section-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .section-dot.overdue { background: var(--terracotta); }
+    .section-dot.today { background: var(--sage); }
+    .section-dot.upcoming { background: var(--warm-gray-light); }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--charcoal);
+    }
+    .section-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--warm-gray-light);
+      background: var(--cream-dark);
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    /* ─── Task list (vertical stack) ─── */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .task-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.035);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+    }
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 4px;
+    }
+    .task-card.overdue::before { background: var(--terracotta); }
+    .task-card.today::before { background: var(--sage); }
+    .task-card.upcoming::before { background: var(--cream-dark); }
+    .task-card.done::before { background: var(--sage); }
+
+    .task-card.done {
+      opacity: 0.7;
+    }
+    .task-card.done .task-name {
+      text-decoration: line-through;
+      color: var(--warm-gray);
+    }
+    .task-card.done .task-freq {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .section-dot.done { background: var(--sage); }
+
+    .task-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .task-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      line-height: 1.35;
+    }
+    .task-freq {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .task-card.overdue .task-freq {
+      background: var(--terracotta-light);
+      color: var(--terracotta);
+    }
+    .task-card.today .task-freq {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .task-card.upcoming .task-freq {
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+
+    .task-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .task-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      color: var(--warm-gray);
+    }
+    .task-meta-item svg {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      color: var(--warm-gray-light);
+    }
+    .task-status-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .task-status-label.overdue { color: var(--terracotta); }
+    .task-status-label.today { color: var(--sage-deep); }
+    .task-status-label.upcoming { color: var(--warm-gray); }
+
+    .task-card-action {
+      flex-shrink: 0;
+    }
+    .btn-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 1rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--cream-dark);
+      background: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--warm-gray);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-done:hover {
+      border-color: var(--sage);
+      color: var(--sage-deep);
+      background: var(--sage-light);
+    }
+    .btn-done svg { width: 14px; height: 14px; }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(1rem);
+      background: var(--sage-deep, #5A7D60);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ─── Mark-done fade-out ─── */
+    .task-card.done-fade {
+      opacity: 0;
+      transform: translateX(20px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    /* ─── Empty state (hidden by default) ─── */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.6s 0.6s forwards;
+    }
+    .empty-state-icon {
+      width: 64px; height: 64px;
+      background: var(--sage-light);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+    .empty-state-icon svg { color: var(--sage-deep); }
+    .empty-state h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      margin-bottom: 0.4rem;
+    }
+    .empty-state p {
+      font-size: 0.88rem;
+      color: var(--warm-gray);
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Modal ─── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 52, 54, 0.35);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 460px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.12);
+      transform: translateY(24px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s;
+    }
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--charcoal);
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: var(--cream);
+      color: var(--warm-gray);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: var(--cream-dark);
+      color: var(--charcoal);
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.02em;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--charcoal);
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12);
+    }
+    .form-input::placeholder {
+      color: var(--warm-gray-light);
+    }
+    /* ─── Custom Select ─── */
+    .custom-select {
+      position: relative;
+    }
+    .custom-select-trigger {
+      width: 100%;
+      padding: 0.8rem 2.5rem 0.8rem 1.1rem;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      position: relative;
+    }
+    .custom-select-trigger.placeholder {
+      color: var(--warm-gray-light);
+    }
+    .custom-select-trigger:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12);
+    }
+    .custom-select-trigger::after {
+      content: '';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid var(--warm-gray);
+      transition: transform 0.2s;
+    }
+    .custom-select.open .custom-select-trigger::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+    .custom-select.open .custom-select-trigger {
+      border-color: var(--sage);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .custom-select-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border: 1.5px solid var(--sage);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: all 0.2s;
+      overflow: hidden;
+    }
+    .custom-select.open .custom-select-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .custom-select-option {
+      padding: 0.7rem 1.1rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .custom-select-option:hover {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .custom-select-option.selected {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+      font-weight: 600;
+    }
+
+    /* ─── Custom Date Input ─── */
+    .custom-date-wrapper {
+      position: relative;
+    }
+    .custom-date-wrapper .form-input {
+      cursor: pointer;
+      color: var(--charcoal);
+    }
+    .custom-date-wrapper .form-input.placeholder {
+      color: var(--warm-gray-light);
+    }
+    .custom-date-display {
+      width: 100%;
+      padding: 0.8rem 2.5rem 0.8rem 1.1rem;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--warm-gray-light);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .custom-date-display:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12);
+    }
+    .custom-date-display.has-value {
+      color: var(--charcoal);
+    }
+    .custom-date-icon {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--warm-gray);
+      pointer-events: none;
+    }
+    .custom-calendar {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      background: var(--white);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+      padding: 1rem;
+      width: 280px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: all 0.2s;
+    }
+    .custom-calendar.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .calendar-month-year {
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.95rem;
+      color: var(--charcoal);
+    }
+    .calendar-nav {
+      display: flex;
+      gap: 0.25rem;
+    }
+    .calendar-nav button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: var(--cream);
+      color: var(--warm-gray);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .calendar-nav button:hover {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 0.35rem;
+    }
+    .calendar-weekday {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--warm-gray-light);
+      padding: 0.25rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .calendar-day {
+      width: 100%;
+      aspect-ratio: 1;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .calendar-day:hover {
+      background: var(--sage-light);
+      color: var(--sage-deep);
+    }
+    .calendar-day.other-month {
+      color: var(--warm-gray-light);
+    }
+    .calendar-day.today {
+      font-weight: 700;
+      background: var(--cream-dark);
+    }
+    .calendar-day.selected {
+      background: var(--sage);
+      color: var(--white);
+      font-weight: 600;
+    }
+    .calendar-day.selected:hover {
+      background: var(--sage-deep);
+      color: var(--white);
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--warm-gray-light);
+      margin-top: 0.35rem;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.75rem;
+    }
+    .btn-modal-cancel {
+      background: transparent;
+      border: 1.5px solid var(--cream-dark);
+      color: var(--warm-gray);
+      padding: 0.65rem 1.25rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-modal-cancel:hover {
+      border-color: var(--warm-gray-light);
+      color: var(--charcoal);
+    }
+    .btn-modal-submit {
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 0.65rem 1.35rem;
+      border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(45, 52, 54, 0.15);
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-modal-submit:hover {
+      background: var(--sage-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90, 125, 98, 0.25);
+    }
+    .task-card.new {
+      animation: cardSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 220px; }
+      .page-content { padding: 1.5rem 1.75rem 2rem; }
+      .topbar { padding: 0 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 1.25rem; }
+      .page-content { padding: 1.25rem 1.25rem 2rem; }
+      .stats-row { grid-template-columns: 1fr; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .btn-add { align-self: stretch; justify-content: center; }
+
+      .task-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+      .task-card-action {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--cream-dark);
+      }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--cream-dark);
+        z-index: 100;
+        padding: 0.5rem 0.25rem;
+        justify-content: space-around;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-decoration: none;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--warm-gray);
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: color 0.2s;
+      }
+      .mobile-nav a.active {
+        color: var(--sage-deep);
+      }
+      .mobile-nav a svg { width: 22px; height: 22px; }
+      .main { padding-bottom: 70px; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+  <div class="bg-shape three"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="landing.html" class="sidebar-logo">Home<span>y</span></a>
+    <div class="sidebar-home">
+      <div class="sidebar-home-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        My Condo at Maple Street
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="tasks.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="contractors.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contractors
+      </a>
+      <a href="records.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Records
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="home-selector.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Switch Home
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Good morning</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h1 class="page-title">Maintenance Tasks</h1>
+        <button class="btn-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Task
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon overdue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon due-soon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Due Today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon total">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">7</div>
+            <div class="stat-label">Total Tasks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot overdue"></div>
+          <h2 class="section-title">Overdue</h2>
+          <span class="section-count">2 tasks</span>
+        </div>
+        <div class="task-list">
+          <!-- HVAC Filter Replacement -->
+          <div class="task-card overdue" data-slug="hvac-filter">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">HVAC Filter Replacement</div>
+                <span class="task-freq">Monthly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label overdue">3 days overdue</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Mar 31
+                </span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  CoolAir Services
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Gutter Cleaning -->
+          <div class="task-card overdue" data-slug="gutter-cleaning">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Gutter Cleaning</div>
+                <span class="task-freq">Yearly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label overdue">1 week overdue</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Mar 27
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Due Today section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-dot today"></div>
+          <h2 class="section-title">Due Today</h2>
+          <span class="section-count">2 tasks</span>
+        </div>
+        <div class="task-list">
+          <!-- Water Heater Flush -->
+          <div class="task-card today" data-slug="water-heater-flush">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Water Heater Flush</div>
+                <span class="task-freq">Yearly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label today">Due today</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Apr 3
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Lawn Mowing -->
+          <div class="task-card today" data-slug="lawn-mowing">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Lawn Mowing</div>
+                <span class="task-freq">Weekly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label today">Due today</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Apr 3
+                </span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  GreenThumb Landscaping
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming section -->
+      <div class="section" id="upcomingSection">
+        <div class="section-header">
+          <div class="section-dot upcoming"></div>
+          <h2 class="section-title">Upcoming</h2>
+          <span class="section-count">3 tasks</span>
+        </div>
+        <div class="task-list">
+          <!-- Smoke Detector Battery Check -->
+          <div class="task-card upcoming" data-slug="smoke-detectors">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Smoke Detector Battery Check</div>
+                <span class="task-freq">Every 6 months</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label upcoming">Due in 5 days</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Apr 8
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Pest Control Inspection -->
+          <div class="task-card upcoming" data-slug="pest-control">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Pest Control Inspection</div>
+                <span class="task-freq">Quarterly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label upcoming">Due in 12 days</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Apr 15
+                </span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  BugShield Pros
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+          <!-- Roof Inspection -->
+          <div class="task-card upcoming" data-slug="roof-inspection">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">Roof Inspection</div>
+                <span class="task-freq">Yearly</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label upcoming">Due in 28 days</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  May 1
+                </span>
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Done section -->
+      <div class="section" id="doneSection" style="display:none;">
+        <div class="section-header">
+          <div class="section-dot done"></div>
+          <h2 class="section-title">Done</h2>
+          <span class="section-count">0 tasks</span>
+        </div>
+        <div class="task-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="tasks.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </a>
+    <a href="contractors.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Contractors
+    </a>
+    <a href="records.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Records
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- Add Task Modal -->
+  <div class="modal-backdrop" id="addTaskModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">New Task</h2>
+        <button class="modal-close" id="modalClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="addTaskForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="taskName">Task Name</label>
+          <input class="form-input" type="text" id="taskName" placeholder="e.g. HVAC Filter Replacement" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Frequency</label>
+          <input type="hidden" id="taskFreq" required>
+          <div class="custom-select" id="freqSelect">
+            <button type="button" class="custom-select-trigger placeholder" id="freqTrigger">Select frequency</button>
+            <div class="custom-select-dropdown">
+              <div class="custom-select-option" data-value="Weekly">Weekly</div>
+              <div class="custom-select-option" data-value="Monthly">Monthly</div>
+              <div class="custom-select-option" data-value="Quarterly">Quarterly</div>
+              <div class="custom-select-option" data-value="Every 6 months">Every 6 months</div>
+              <div class="custom-select-option" data-value="Yearly">Yearly</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input type="hidden" id="taskDue" required>
+          <div class="custom-date-wrapper" id="dateWrapper">
+            <button type="button" class="custom-date-display" id="dateTrigger">Select date</button>
+            <svg class="custom-date-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div class="custom-calendar" id="calendarDropdown">
+              <div class="calendar-header">
+                <span class="calendar-month-year" id="calendarTitle"></span>
+                <div class="calendar-nav">
+                  <button type="button" id="calPrev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                  <button type="button" id="calNext"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+              </div>
+              <div class="calendar-weekdays">
+                <span class="calendar-weekday">Su</span>
+                <span class="calendar-weekday">Mo</span>
+                <span class="calendar-weekday">Tu</span>
+                <span class="calendar-weekday">We</span>
+                <span class="calendar-weekday">Th</span>
+                <span class="calendar-weekday">Fr</span>
+                <span class="calendar-weekday">Sa</span>
+              </div>
+              <div class="calendar-days" id="calendarDays"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskContractor">Contractor</label>
+          <input class="form-input" type="text" id="taskContractor" placeholder="Optional — e.g. CoolAir Services">
+          <div class="form-hint">Leave blank if not applicable</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn-modal-submit">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Update time and date
+    function updateDateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+
+      timeEl.textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      dateEl.textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      // Update greeting based on time
+      const hour = now.getHours();
+      const greetingEl = document.querySelector('.topbar-greeting');
+      if (hour < 12) greetingEl.textContent = 'Good morning';
+      else if (hour < 17) greetingEl.textContent = 'Good afternoon';
+      else greetingEl.textContent = 'Good evening';
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // ─── Custom Select ───
+    const freqSelect = document.getElementById('freqSelect');
+    const freqTrigger = document.getElementById('freqTrigger');
+    const freqHidden = document.getElementById('taskFreq');
+    const freqOptions = freqSelect.querySelectorAll('.custom-select-option');
+
+    freqTrigger.addEventListener('click', () => {
+      freqSelect.classList.toggle('open');
+    });
+
+    freqOptions.forEach(opt => {
+      opt.addEventListener('click', () => {
+        freqOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        freqTrigger.textContent = opt.dataset.value;
+        freqTrigger.classList.remove('placeholder');
+        freqHidden.value = opt.dataset.value;
+        freqSelect.classList.remove('open');
+      });
+    });
+
+    // ─── Custom Calendar ───
+    const dateWrapper = document.getElementById('dateWrapper');
+    const dateTrigger = document.getElementById('dateTrigger');
+    const dateHidden = document.getElementById('taskDue');
+    const calendarDropdown = document.getElementById('calendarDropdown');
+    const calendarTitle = document.getElementById('calendarTitle');
+    const calendarDays = document.getElementById('calendarDays');
+
+    let calYear, calMonth, selectedDate = null;
+
+    function initCalendar() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+      calendarTitle.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      let html = '';
+
+      // Previous month trailing days
+      for (let i = firstDay - 1; i >= 0; i--) {
+        html += `<button type="button" class="calendar-day other-month" data-date="${calYear}-${String(calMonth).padStart(2,'0')}-${daysInPrev - i}">${daysInPrev - i}</button>`;
+      }
+
+      // Current month days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(calYear, calMonth, d);
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        let cls = 'calendar-day';
+        if (dateObj.getTime() === today.getTime()) cls += ' today';
+        if (selectedDate && dateStr === selectedDate) cls += ' selected';
+        html += `<button type="button" class="${cls}" data-date="${dateStr}">${d}</button>`;
+      }
+
+      // Next month leading days
+      const totalCells = firstDay + daysInMonth;
+      const remaining = (7 - (totalCells % 7)) % 7;
+      for (let i = 1; i <= remaining; i++) {
+        html += `<button type="button" class="calendar-day other-month">${i}</button>`;
+      }
+
+      calendarDays.innerHTML = html;
+
+      // Bind day clicks
+      calendarDays.querySelectorAll('.calendar-day:not(.other-month)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDate = btn.dataset.date;
+          dateHidden.value = selectedDate;
+          const d = new Date(selectedDate + 'T00:00:00');
+          dateTrigger.textContent = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+          dateTrigger.classList.add('has-value');
+          calendarDropdown.classList.remove('open');
+          renderCalendar();
+        });
+      });
+    }
+
+    dateTrigger.addEventListener('click', () => {
+      if (!calendarDropdown.classList.contains('open')) {
+        initCalendar();
+      }
+      calendarDropdown.classList.toggle('open');
+    });
+
+    document.getElementById('calPrev').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById('calNext').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!freqSelect.contains(e.target)) {
+        freqSelect.classList.remove('open');
+      }
+      if (!dateWrapper.contains(e.target)) {
+        calendarDropdown.classList.remove('open');
+      }
+    });
+
+    // ─── Add Task Modal ───
+    const modal = document.getElementById('addTaskModal');
+    const addBtn = document.querySelector('.btn-add');
+    const closeBtn = document.getElementById('modalClose');
+    const cancelBtn = document.getElementById('modalCancel');
+    const addTaskForm = document.getElementById('addTaskForm');
+
+    function resetCustomControls() {
+      freqTrigger.textContent = 'Select frequency';
+      freqTrigger.classList.add('placeholder');
+      freqHidden.value = '';
+      freqOptions.forEach(o => o.classList.remove('selected'));
+      freqSelect.classList.remove('open');
+      dateTrigger.textContent = 'Select date';
+      dateTrigger.classList.remove('has-value');
+      dateHidden.value = '';
+      selectedDate = null;
+      calendarDropdown.classList.remove('open');
+    }
+
+    function openModal() {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('taskName').focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      addTaskForm.reset();
+      resetCustomControls();
+    }
+
+    addBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    addTaskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('taskName').value.trim();
+      const freq = freqHidden.value;
+      const dueRaw = dateHidden.value;
+      const contractor = document.getElementById('taskContractor').value.trim();
+
+      if (!name || !freq || !dueRaw) return;
+
+      const dueDate = new Date(dueRaw + 'T00:00:00');
+      const formattedDate = dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((dueDate - today) / (1000 * 60 * 60 * 24));
+      let statusText, statusClass;
+      if (diffDays < 0) {
+        statusText = Math.abs(diffDays) === 1 ? '1 day overdue' : `${Math.abs(diffDays)} days overdue`;
+        statusClass = 'overdue';
+      } else if (diffDays === 0) {
+        statusText = 'Due today';
+        statusClass = 'today';
+      } else {
+        statusText = diffDays === 1 ? 'Due in 1 day' : `Due in ${diffDays} days`;
+        statusClass = 'upcoming';
+      }
+
+      const contractorHTML = contractor ? `
+            <span class="task-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              ${contractor}
+            </span>` : '';
+
+      const cardHTML = `
+          <div class="task-card ${statusClass} new">
+            <div class="task-card-body">
+              <div class="task-card-top">
+                <div class="task-name">${name}</div>
+                <span class="task-freq">${freq}</span>
+              </div>
+              <div class="task-card-meta">
+                <span class="task-status-label ${statusClass}">${statusText}</span>
+                <span class="task-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  ${formattedDate}
+                </span>
+                ${contractorHTML}
+              </div>
+            </div>
+            <div class="task-card-action">
+              <button class="btn-done">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark done
+              </button>
+            </div>
+          </div>`;
+
+      const upcomingSection = document.getElementById('upcomingSection');
+      const taskList = upcomingSection.querySelector('.task-list');
+      taskList.insertAdjacentHTML('afterbegin', cardHTML);
+
+      const countEl = upcomingSection.querySelector('.section-count');
+      const newCount = taskList.querySelectorAll('.task-card').length;
+      countEl.textContent = `${newCount} task${newCount !== 1 ? 's' : ''}`;
+
+      const totalStat = document.querySelectorAll('.stat-number')[2];
+      totalStat.textContent = parseInt(totalStat.textContent) + 1;
+
+      closeModal();
+      showToast('Task added successfully');
+    });
+
+    // ─── Toast ───
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast';
+    toastEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span></span>`;
+    document.body.appendChild(toastEl);
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.querySelector('span').textContent = msg;
+      toastEl.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2500);
+    }
+
+    // ─── Task card click → navigate to detail ───
+    document.addEventListener('click', (e) => {
+      // Ignore clicks on the Mark done button
+      if (e.target.closest('.btn-done')) return;
+
+      const card = e.target.closest('.task-card');
+      if (!card || card.classList.contains('done')) return;
+
+      const slug = card.dataset.slug;
+      if (slug) window.location.href = `task-detail.html?task=${slug}`;
+    });
+
+    // ─── Mark Done (event delegation) ───
+    function updateSectionCount(section) {
+      if (!section) return;
+      const list = section.querySelector('.task-list');
+      const remaining = list ? list.querySelectorAll('.task-card').length : 0;
+      const countEl = section.querySelector('.section-count');
+      if (countEl) countEl.textContent = `${remaining} task${remaining !== 1 ? 's' : ''}`;
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-done');
+      if (!btn) return;
+
+      const card = btn.closest('.task-card');
+      if (!card || card.classList.contains('done')) return;
+
+      const sourceSection = card.closest('.section');
+
+      card.classList.add('done-fade');
+
+      card.addEventListener('transitionend', () => {
+        // Remove from source section and update its count
+        card.remove();
+        updateSectionCount(sourceSection);
+
+        // Prepare the card for the Done section
+        card.className = 'task-card done';
+        card.style.opacity = '';
+        card.style.transform = '';
+        card.classList.remove('done-fade');
+
+        // Replace "Mark done" button with a "Completed" label
+        const actionEl = card.querySelector('.task-card-action');
+        if (actionEl) {
+          actionEl.innerHTML = `<span style="font-size:0.76rem;font-weight:600;color:var(--sage-deep);display:inline-flex;align-items:center;gap:0.35rem;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg>
+            Completed</span>`;
+        }
+
+        // Update the status label
+        const statusLabel = card.querySelector('.task-status-label');
+        if (statusLabel) {
+          statusLabel.className = 'task-status-label';
+          statusLabel.style.color = 'var(--sage-deep)';
+          statusLabel.textContent = 'Done';
+        }
+
+        // Show Done section and append card
+        const doneSection = document.getElementById('doneSection');
+        doneSection.style.display = '';
+        doneSection.querySelector('.task-list').appendChild(card);
+        updateSectionCount(doneSection);
+
+        // Update total stat (active tasks count)
+        const totalStat = document.querySelectorAll('.stat-number')[2];
+        if (totalStat) {
+          const n = Math.max(0, parseInt(totalStat.textContent) - 1);
+          totalStat.textContent = n;
+        }
+
+        showToast('Task marked as done');
+      }, { once: true });
+    });
+  </script>
+</body>
+</html>
