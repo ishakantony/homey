@@ -165,7 +165,7 @@ export default async function SelectHomePage() {
           animation: "fadeSlideUp 0.8s 0.2s forwards",
         }}
       >
-        <a
+        <Link
           href="/"
           style={{
             fontFamily: "var(--font-serif)",
@@ -178,7 +178,7 @@ export default async function SelectHomePage() {
           }}
         >
           Home<span style={{ color: "var(--sage)" }}>y</span>
-        </a>
+        </Link>
         <p
           style={{
             fontSize: "0.95rem",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { HomeTypeGrid } from "@/components/homes/HomeTypeGrid";
 import { createHome } from "@/lib/actions/homes";
 
@@ -34,7 +35,7 @@ export default function CreateHomePage() {
           animation: "fadeSlideUp 0.8s 0.2s forwards",
         }}
       >
-        <a
+        <Link
           href="/"
           style={{
             fontFamily: "var(--font-serif)",
@@ -47,7 +48,7 @@ export default function CreateHomePage() {
           }}
         >
           Home<span style={{ color: "var(--sage)" }}>y</span>
-        </a>
+        </Link>
         <p
           style={{
             fontSize: "0.95rem",
