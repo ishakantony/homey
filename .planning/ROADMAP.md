@@ -63,7 +63,15 @@ Plans:
   3. User can configure multiple reminders per task (e.g., "3 days before" and "on the day")
   4. User can add, edit, and delete contractors per home — contractor fields include vehicle number and national ID/passport alongside standard contact info; trade is selected from a seeded predefined list
   5. User can create, edit, and delete service records — standalone or linked to a task and/or contractor — and view all service records for a home and from within a contractor's detail page
-**Plans**: TBD
+**Plans**: 7 plans
+Plans:
+- [ ] 03-01-PLAN.md — Schema (4 tables), migration, recurrence helpers, status derivation
+- [ ] 03-02-PLAN.md — Tasks Server Actions + tasks list page with cards and stat summary
+- [ ] 03-03-PLAN.md — Contractors Server Actions + contractors list page with grid and stats
+- [ ] 03-04-PLAN.md — Task create/edit/detail pages, reminder chips, delete modal
+- [ ] 03-05-PLAN.md — Contractor create/edit/detail pages with visitor record section and service history
+- [ ] 03-06-PLAN.md — Service records full CRUD with linking dropdowns and pre-fill entry points
+- [ ] 03-07-PLAN.md — Task completion flow: modal, toast, sage flash, cross-entity wiring
 **UI hint**: yes
 
 ### Phase 4: Dashboard, Notifications, and Settings
@@ -88,5 +96,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-04-03 |
 | 2. Home Management | 2/3 | In Progress|  |
-| 3. Core Domain | 0/? | Not started | - |
+| 3. Core Domain | 0/7 | Not started | - |
 | 4. Dashboard, Notifications, and Settings | 0/? | Not started | - |
