@@ -5,6 +5,7 @@ status: draft
 shadcn_initialized: false
 preset: none
 created: 2026-04-04
+revised: 2026-04-04
 ---
 
 # Phase 3 — UI Design Contract
@@ -25,7 +26,7 @@ created: 2026-04-04
 | Component library | none — hand-built from .references/ mockups | CLAUDE.md |
 | Icon library | Inline SVG (Lucide-style stroke icons, 24×24 viewBox, stroke-width 2; smaller variants at 20×20 and 14×14 where mockup specifies) | .references/tasks.html, contractors.html, records.html |
 | Font — heading | DM Serif Display (Google Fonts) | UI-03, 01-UI-SPEC.md |
-| Font — body | Plus Jakarta Sans (Google Fonts, weights 400/500/600) | UI-03, 01-UI-SPEC.md |
+| Font — body | Plus Jakarta Sans (Google Fonts, weights 400/600) | UI-03, 01-UI-SPEC.md |
 
 All color tokens, font variables, grain overlay, and `@keyframes float` / `fadeSlideUp` are already declared in `app/globals.css`. Phase 3 inherits these without modification.
 
@@ -101,7 +102,7 @@ Inherited from Phase 1. Additional phase-specific values extracted from mockup C
 | 2xl | 48px | `gap-12` | Major section breaks |
 | 3xl | 64px | `gap-16` | Empty state padding |
 
-**Exceptions (exact mockup values, do not round):**
+**Exceptions (exact mockup values, all multiples of 4px):**
 
 | Location | Value | Source |
 |----------|-------|--------|
@@ -124,7 +125,7 @@ Inherited from Phase 1. Additional phase-specific values extracted from mockup C
 | Modal card max-width | `460px` | `.modal-card { max-width: 460px }` |
 | Modal card border-radius | `20px` | `.modal-card { border-radius: 20px }` |
 | Form group bottom margin | `1.25rem` (20px) | `.form-group { margin-bottom: 1.25rem }` |
-| Form input padding | `0.8rem 1.1rem` (12.8px 17.6px) | `.form-input { padding: 0.8rem 1.1rem }` |
+| Form input padding | `0.75rem 1rem` (12px 16px) | `.form-input { padding: 0.75rem 1rem }` — fixed from 0.8rem/1.1rem (non-multiples of 4) |
 | Form input border-radius | `12px` | `.form-input { border-radius: 12px }` |
 | Detail card padding | `2rem` (32px) | `.detail-card { padding: 2rem }` |
 | Detail field gap | `1.25rem` (20px) | `.detail-fields { gap: 1.25rem }` |
@@ -134,32 +135,41 @@ Inherited from Phase 1. Additional phase-specific values extracted from mockup C
 | Empty state padding | `4rem 2rem` (64px 32px) | `.empty-state { padding: 4rem 2rem }` |
 | Empty state icon size | `64×64px`, border-radius `20px` | `.empty-state-icon` |
 | Task left accent stripe width | `4px` | `.task-card::before { width: 4px }` |
-| Detail card left accent stripe width | `5px` | `.detail-card::before { width: 5px }` |
+| Detail card left accent stripe width | `4px` | `.detail-card::before { width: 4px }` — fixed from 5px (non-multiple of 4) |
 | Section dot size | `8×8px` | `.section-dot` |
 
 ---
 
 ## Typography
 
-All sizes measured from mockup CSS. Phase 3 inherits the 4-size, 2-weight system from Phase 1, with one addition for the stat display number.
+**Two weights only: 400 (regular) and 600 (semibold). Four sizes only.**
+
+All px measurements from mockup CSS. Collapsed to the 4-size contract below:
 
 | Role | Font | Size | Weight | Line Height | Notes |
 |------|------|------|--------|-------------|-------|
-| Caption / meta / badge | Plus Jakarta Sans | 11px (0.68rem) | 600 | 1.3 | Frequency badges, trade badges, nav badge count, section count pill, task status label |
-| Label / small / detail field label | Plus Jakarta Sans | 11.2px (0.7rem) | 600 | 1.3 | Detail field labels (uppercase, `letter-spacing: 0.06em`) |
-| Body / input / card meta | Plus Jakarta Sans | 14px (0.875rem) | 400 | 1.5 | Task meta items, contractor detail rows, record body, form inputs, form hints |
-| Card title / task name / section title | Plus Jakarta Sans | 14.7px (0.92rem) | 600 | 1.35 | Task name on card, contractor name on card, record title on card; also detail-field-value at 14.7px weight 500 |
-| Section heading | DM Serif Display | 18.4px (1.15rem) | 400 (serif display) | 1.2 | Section group titles ("Overdue", "Due Today", "Upcoming"), history section title, contractor service history heading |
-| Page title | DM Serif Display | 28px (1.75rem) | 400 (serif display) | 1.2 | Page headings: "Maintenance Tasks", "Contractors", "Service Records" |
-| Stat / display number | DM Serif Display | 28px (1.75rem) | 400 (serif display) | 1.0 | Stat card count numbers |
-| Modal title / detail title | DM Serif Display | 20px (1.25rem) / 25.6px (1.6rem) | 400 (serif display) | 1.2 | Modal heading at 1.25rem; task detail heading at 1.6rem |
+| Caption / meta / badge / label | Plus Jakarta Sans | 11px (0.688rem) | 600 | 1.3 | Frequency badges, trade badges, nav badge count, section count pill, task status label, detail field labels (uppercase, `letter-spacing: 0.06em`) — merges 11px and 11.2px |
+| Body / input / card meta | Plus Jakarta Sans | 14px (0.875rem) | 400 | 1.5 | Task meta items, contractor detail rows, record body, form inputs, form hints, card title/task name/contractor name on cards — merges 14px and 14.7px; card titles use weight 600 at this size |
+| Section / modal heading | DM Serif Display | 20px (1.25rem) | 400 (serif display) | 1.2 | Modal headings, section group titles ("Overdue", "Due Today", "Upcoming"), history section titles, task detail heading — merges 18.4px, 20px, and 25.6px |
+| Page title / stat display | DM Serif Display | 28px (1.75rem) | 400 (serif display) | 1.2 | Page headings ("Maintenance Tasks", "Contractors", "Service Records"), stat card count numbers (line-height 1.0 for stat numbers only) |
 
-**Font weight contract — two weights used throughout:**
-- Regular: 400 (body text, display headings, serif headings)
-- Medium: 500 (detail field values, secondary labels)
-- Semibold: 600 (task names on cards, contractor names, form labels, badge text, nav active state, button text)
+**Font weight contract — two weights:**
+- Regular: 400 — body text, display headings, serif headings, meta rows, form inputs
+- Semibold: 600 — task names on cards, contractor names, form labels, badge text, nav active state, button text, card titles, contractor avatar initials (previously 700 — collapsed to 600)
 
-Note: The mockup uses `font-weight: 500` in a handful of secondary value positions (`.detail-field-value`). Include 500 as an allowed weight for this phase only for that role. All CTA buttons and primary labels remain 600.
+---
+
+## Focal Elements Per Screen
+
+| Screen | Focal Element |
+|--------|---------------|
+| Tasks list | The task card list grouped by status (overdue / due today / upcoming) — the status stripe drives immediate visual priority |
+| Task detail | The detail card's left accent stripe and task name at the top — status at a glance before reading fields |
+| Task create/edit | The recurrence selector — it is the distinctive field that separates a task from a simple note |
+| Contractors list | The contractor card grid — avatar initials and trade badge provide scannability |
+| Contractor detail | The contact info block at the top — phone/email as the first actionable data |
+| Records list | The record date and cost (right-aligned) — the timeline + cost summary at a glance |
+| Record create/edit | The service date field — anchors the record in time before any other field |
 
 ---
 
@@ -222,7 +232,7 @@ Three-up grid row at the top of Tasks, Contractors, and Records list pages.
 | Hover | `translateY(-2px)`, shadow `0 8px 32px rgba(0,0,0,0.07)` |
 | Icon area | `48×48px`, border-radius `14px` |
 | Number | DM Serif Display 1.75rem, line-height 1 |
-| Label | Plus Jakarta Sans 0.78rem weight 500, `--warm-gray` |
+| Label | Plus Jakarta Sans 0.78rem weight 600, `--warm-gray` |
 | Entrance | stagger: child 1 → 0.35s, child 2 → 0.45s, child 3 → 0.55s |
 
 **Icon color assignments per page:**
@@ -255,8 +265,8 @@ Groups task cards by status. Each group has a header row + task list.
 | Dot color — today | `--sage` |
 | Dot color — upcoming | `--warm-gray-light` |
 | Dot color — done | `--sage` |
-| Section title | DM Serif Display 1.15rem, `--charcoal` |
-| Section count pill | `0.72rem` weight 600, `--warm-gray-light` text, `--cream-dark` bg, padding `0.2rem 0.6rem`, border-radius `100px` |
+| Section title | DM Serif Display 1.25rem, `--charcoal` |
+| Section count pill | 11px weight 600, `--warm-gray-light` text, `--cream-dark` bg, padding `0.2rem 0.6rem`, border-radius `100px` |
 
 ### TaskCard
 
@@ -276,15 +286,15 @@ Groups task cards by status. Each group has a header row + task list.
 | Stripe color — done | `--sage` |
 | Done opacity | `0.7` |
 | Done name style | `text-decoration: line-through`, color `--warm-gray` |
-| Task name | Plus Jakarta Sans 0.92rem weight 600, `--charcoal`, line-height 1.35 |
-| Frequency badge | 0.68rem weight 600, padding `0.2rem 0.6rem`, border-radius `100px` |
+| Task name | Plus Jakarta Sans 14px weight 600, `--charcoal`, line-height 1.35 |
+| Frequency badge | 11px weight 600, padding `0.2rem 0.6rem`, border-radius `100px` |
 | Frequency badge — overdue | bg `--terracotta-light`, text `--terracotta` |
 | Frequency badge — today | bg `--sage-light`, text `--sage-deep` |
 | Frequency badge — upcoming | bg `--cream-dark`, text `--warm-gray` |
-| Meta items | 0.76rem, `--warm-gray`, icon 14×14px `--warm-gray-light` |
-| Status label — overdue | 0.73rem weight 600, `--terracotta` |
-| Status label — today | 0.73rem weight 600, `--sage-deep` |
-| Status label — upcoming | 0.73rem weight 600, `--warm-gray` |
+| Meta items | 14px, `--warm-gray`, icon 14×14px `--warm-gray-light` |
+| Status label — overdue | 11px weight 600, `--terracotta` |
+| Status label — today | 11px weight 600, `--sage-deep` |
+| Status label — upcoming | 11px weight 600, `--warm-gray` |
 
 ### MarkDoneButton (inline on TaskCard)
 
@@ -294,7 +304,7 @@ Groups task cards by status. Each group has a header row + task list.
 | Border | `1.5px solid --cream-dark` |
 | Border-radius | `100px` |
 | Background (default) | `--cream` |
-| Text (default) | `--warm-gray` 0.76rem weight 600 |
+| Text (default) | `--warm-gray` 14px weight 600 |
 | Hover border | `--sage` |
 | Hover text | `--sage-deep` |
 | Hover bg | `--sage-light` |
@@ -315,11 +325,11 @@ Lightweight modal — appears when user clicks "Mark Done". Pre-fills service re
 | Card max-width | `460px` |
 | Card shadow | `0 24px 80px rgba(0,0,0,0.12)` |
 | Card entrance | `translateY(24px) scale(0.97)` → `translateY(0) scale(1)`, `0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)` |
-| Modal title | DM Serif Display 1.25rem, `--charcoal` |
-| Close button | `32×32px`, border-radius `10px`, bg `--cream`, hover bg `--cream-dark` |
+| Modal title | DM Serif Display 20px, `--charcoal` |
+| Close button | `32×32px`, border-radius `10px`, bg `--cream`, hover bg `--cream-dark`, `aria-label="Close"` |
 | Form inputs | Matches FormInput spec below |
 | Primary action | "Log service record" — AddButton pill variant (charcoal bg) |
-| Skip action | "Skip for now" — text link, `--warm-gray`, 0.85rem |
+| Skip action | "Skip for now" — text link, `--warm-gray`, 14px |
 
 ### FormInput (modal and create/edit forms)
 
@@ -330,18 +340,18 @@ Lightweight modal — appears when user clicks "Mark Done". Pre-fills service re
 | Border | `1.5px solid --cream-dark` |
 | Border (focus) | `1.5px solid --sage` |
 | Border-radius | `12px` |
-| Padding | `0.8rem 1.1rem` |
-| Font | Plus Jakarta Sans 0.88rem weight 400 |
+| Padding | `0.75rem 1rem` (12px 16px — multiples of 4) |
+| Font | Plus Jakarta Sans 14px weight 400 |
 | Placeholder color | `--warm-gray-light` |
 | Focus ring | `box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.12)` |
 | Transition | `all 0.2s` |
-| Form hint (below input) | 0.72rem, `--warm-gray-light`, margin-top `0.35rem` |
+| Form hint (below input) | 11px, `--warm-gray-light`, margin-top `0.35rem` |
 
 ### FormLabel
 
 | Property | Value |
 |----------|-------|
-| Font | Plus Jakarta Sans 0.78rem weight 600 |
+| Font | Plus Jakarta Sans 11px weight 600 |
 | Color | `--charcoal` |
 | Margin-bottom | `0.45rem` |
 | Letter-spacing | `0.02em` |
@@ -362,12 +372,12 @@ Pill chips showing configured reminders, plus an "+ Add reminder" button (Decisi
 | Property | Value |
 |----------|-------|
 | Chip bg | `--sage-light` |
-| Chip text | `--sage-deep`, 0.76rem weight 600 |
+| Chip text | `--sage-deep`, 11px weight 600 |
 | Chip padding | `0.25rem 0.75rem` |
 | Chip border-radius | `100px` |
 | Chip remove icon | `×` at 14×14px, `--sage-deep`, transitions to `--terracotta` on hover |
 | Gap between chips | `0.5rem` |
-| "+ Add reminder" | Dashed-border pill: `1.5px dashed --cream-dark`, bg transparent, text `--warm-gray`, 0.76rem weight 600 |
+| "+ Add reminder" | Dashed-border pill: `1.5px dashed --cream-dark`, bg transparent, text `--warm-gray`, 11px weight 600 |
 | "+ Add reminder" hover | border `--sage`, text `--sage-deep` |
 | Default chip | "On the day" (pre-added for new tasks per D-08) |
 
@@ -386,12 +396,12 @@ Pill chips showing configured reminders, plus an "+ Add reminder" button (Decisi
 | Avatar size | `46×46px`, border-radius `14px` |
 | Avatar bg (sage trades) | `--sage-light`, text `--sage-deep` |
 | Avatar bg (terracotta trades) | `--terracotta-light`, text `--terracotta` |
-| Avatar font | 0.82rem weight 700, letter-spacing `0.02em` (initials) |
-| Contractor name | 0.95rem weight 600, `--charcoal`, line-height 1.3 |
-| Trade badge | 0.68rem weight 600, padding `0.18rem 0.55rem`, border-radius `100px` |
-| Contact detail rows | 0.8rem, `--warm-gray`, icon 15×15px `--warm-gray-light` |
+| Avatar font | 11px weight 600, letter-spacing `0.02em` (initials — previously 700, collapsed to 600) |
+| Contractor name | 14px weight 600, `--charcoal`, line-height 1.3 |
+| Trade badge | 11px weight 600, padding `0.18rem 0.55rem`, border-radius `100px` |
+| Contact detail rows | 14px, `--warm-gray`, icon 15×15px `--warm-gray-light` |
 | Card footer | border-top `1px solid --cream-dark`, padding-top `0.85rem` |
-| "View records" link | 0.76rem weight 600, `--sage`, hover `--sage-deep` |
+| "View records" link | 11px weight 600, `--sage`, hover `--sage-deep` |
 | "View records" — empty state | `--warm-gray-light`, hover `--warm-gray` |
 
 **Contractor form section headers:**
@@ -401,7 +411,7 @@ Standard contact fields appear without a section header. The "Visitor Record Det
 | Property | Value |
 |----------|-------|
 | Section header text | "Visitor Record Details" |
-| Font | Plus Jakarta Sans 0.7rem weight 600, uppercase, letter-spacing `0.08em` |
+| Font | Plus Jakarta Sans 11px weight 600, uppercase, letter-spacing `0.08em` |
 | Color | `--warm-gray-light` |
 | Margin | `1.5rem 0 0.75rem 0` (top margin separates from standard fields above) |
 | Border-top | `1px solid --cream-dark` above the section header |
@@ -413,19 +423,20 @@ Detail layout with contact info at top and inline service history below (Decisio
 | Property | Value |
 |----------|-------|
 | Max-width | `720px` (matches task detail) |
-| Back link | 0.82rem weight 600, `--warm-gray`, hover `--sage-deep` |
+| Back link | 14px weight 600, `--warm-gray`, hover `--sage-deep` |
 | Detail card | `--white` bg, border-radius `20px`, padding `2rem`, shadow `0 4px 24px rgba(0,0,0,0.04)` |
-| Detail title | DM Serif Display 1.6rem, `--charcoal`, line-height 1.25 |
+| Detail card left accent stripe | `4px` wide (matches task card stripe) |
+| Detail title | DM Serif Display 20px, `--charcoal`, line-height 1.25 |
 | Field icon area | `40×40px`, border-radius `12px`, bg `--cream`, icon 18×18px `--warm-gray` |
-| Field label | 0.7rem weight 600 uppercase, `--warm-gray-light`, letter-spacing `0.06em` |
-| Field value | 0.92rem weight 500, `--charcoal` |
+| Field label | 11px weight 600 uppercase, `--warm-gray-light`, letter-spacing `0.06em` |
+| Field value | 14px weight 600, `--charcoal` |
 | Section divider | `border-top: 1px solid --cream-dark` |
-| Service history heading | DM Serif Display 1.15rem, `--charcoal`, margin-bottom `1rem` |
+| Service history heading | DM Serif Display 20px, `--charcoal`, margin-bottom `1rem` |
 | History items | border-bottom `1px solid --cream-dark`; last item no border |
 | History dot — completed | `8×8px` circle, bg `--sage` |
 | History dot — missed/overdue | `8×8px` circle, bg `--terracotta-light`, border `2px solid --terracotta` |
-| History date | 0.82rem weight 600, `--charcoal` |
-| History note | 0.78rem, `--warm-gray` |
+| History date | 14px weight 600, `--charcoal` |
+| History note | 11px, `--warm-gray` |
 
 ### RecordCard
 
@@ -437,12 +448,12 @@ Detail layout with contact info at top and inline service history below (Decisio
 | Shadow | `0 2px 16px rgba(0,0,0,0.035)` |
 | Layout | Flex row, align-items center |
 | Hover | `translateY(-2px)`, shadow `0 8px 32px rgba(0,0,0,0.07)` |
-| Date display | DM Serif Display 1.1rem, `--charcoal` |
-| Linked task | 0.82rem weight 600, `--charcoal` |
-| Linked contractor | 0.78rem, `--warm-gray` |
-| Cost | DM Serif Display 1.15rem, `--charcoal` (right-aligned) |
-| Notes preview | 0.78rem, `--warm-gray`, truncated single line |
-| Tags/links | 0.72rem weight 600 pill chips — task link `--sage-light`/`--sage-deep`, contractor link `--cream-dark`/`--warm-gray` |
+| Date display | DM Serif Display 20px, `--charcoal` |
+| Linked task | 14px weight 600, `--charcoal` |
+| Linked contractor | 14px, `--warm-gray` |
+| Cost | DM Serif Display 20px, `--charcoal` (right-aligned) |
+| Notes preview | 14px, `--warm-gray`, truncated single line |
+| Tags/links | 11px weight 600 pill chips — task link `--sage-light`/`--sage-deep`, contractor link `--cream-dark`/`--warm-gray` |
 
 ### EmptyState
 
@@ -453,8 +464,8 @@ Used when a list has no items. Replaces the empty-state shell components from Ph
 | Padding | `4rem 2rem` |
 | Icon container | `64×64px`, border-radius `20px`, bg `--sage-light`, icon `--sage-deep` |
 | Icon container margin-bottom | `1.25rem` |
-| Heading | DM Serif Display 1.25rem, `--charcoal`, margin-bottom `0.4rem` |
-| Body | Plus Jakarta Sans 0.88rem, `--warm-gray`, max-width `320px`, centered |
+| Heading | DM Serif Display 20px, `--charcoal`, margin-bottom `0.4rem` |
+| Body | Plus Jakarta Sans 14px, `--warm-gray`, max-width `320px`, centered |
 | Entrance animation | `fadeSlideUp 0.6s 0.6s forwards` |
 
 ### Toast Notification
@@ -465,7 +476,7 @@ Appears at screen bottom-center after task completion. Auto-dismisses.
 |----------|-------|
 | Position | Fixed, bottom `2rem`, left `50%`, transform `translateX(-50%)` |
 | Background | `--sage-deep` |
-| Text | `--white`, 0.85rem weight 600 |
+| Text | `--white`, 14px weight 600 |
 | Padding | `0.75rem 1.5rem` |
 | Border-radius | `100px` |
 | Shadow | `0 4px 24px rgba(0,0,0,0.12)` |
@@ -480,13 +491,13 @@ Used for task deletion, contractor deletion, and service record deletion.
 | Property | Value |
 |----------|-------|
 | Same card dimensions as TaskCompletionModal | Max-width `460px`, padding `2rem`, border-radius `20px` |
-| Title | "Delete [entity name]?" — DM Serif Display 1.25rem |
+| Title | "Delete [entity name]?" — DM Serif Display 20px |
 | Body text | Explains cascading effect — "This will permanently delete this [task/contractor/record]. This action cannot be undone." |
 | Confirm method | Type-to-confirm: user types entity name (task title / contractor name) |
 | Confirm input | FormInput styling |
 | Primary action (disabled until typed) | Pill button — bg `--destructive` (#C0392B), text white, border-radius `100px` |
 | Primary action (enabled) | Same but cursor pointer |
-| Cancel action | Pill button — bg `--cream`, text `--charcoal`, no border |
+| Secondary action | "Keep [entity]" pill button — bg `--cream`, text `--charcoal`, no border |
 
 ---
 
@@ -558,7 +569,7 @@ CreateEditTaskModal (conditional) | or page route
   BackLink ("← Tasks")
   DetailCard (status stripe, task name, badges)
     DetailFields (due date / frequency / reminders / linked contractor / notes)
-    DetailActions (Mark Done button + Edit button + Delete link)
+    DetailActions (Mark Done button + Edit Task button + Delete Task link)
   HistorySection ("Service History")
     HistoryList → HistoryItem[]
     HistoryEmptyState (if none)
@@ -583,7 +594,7 @@ CreateEditTaskModal (conditional) | or page route
   DetailCard (contractor name + trade badge + contact info fields)
     VisitorRecordFields (vehicle number, national ID/passport — under section header)
     Notes field
-    DetailActions (Edit button + Delete link)
+    DetailActions (Edit Contractor button + Delete Contractor link)
   ServiceHistorySection ("Service History")
     AddRecordButton (pre-fills contractor) — "+ Log a service record"
     RecordList → RecordCard[] (linked to this contractor)
@@ -624,6 +635,7 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Primary CTA | "Add Task" |
 | Empty state heading | "No tasks yet" |
 | Empty state body | "Add your first maintenance task to start tracking what needs attention around your home." |
+| Load error | "Could not load tasks. Refresh to try again." |
 | Task completion toast | "Task completed — next due [formatted date]" |
 | Task completion modal title | "Log a service record?" |
 | Task completion modal body | "Since you completed [task name], would you like to log who did the work and what it cost?" |
@@ -640,8 +652,11 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Recurrence options | "Daily", "Weekly", "Monthly", "Yearly", "Custom" |
 | Custom recurrence label | "Every" + [N] + [unit dropdown: days / weeks / months / years] |
 | Linked contractor dropdown — placeholder | "No contractor linked" |
+| Task create/edit — secondary action | "Discard changes" |
 | Delete task confirmation | "Delete this task? This will permanently remove [task name] and all its reminders. This action cannot be undone." |
 | Delete task — type to confirm | Type "[task name]" to confirm |
+| Delete task — confirm button | "Delete Task" |
+| Delete task — keep button | "Keep Task" |
 | Error — save failed | "Could not save task. Check your connection and try again." |
 | Error — load failed | "Could not load tasks. Refresh to try again." |
 
@@ -653,6 +668,7 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Primary CTA | "Add Contractor" |
 | Empty state heading | "No contractors yet" |
 | Empty state body | "Add the contractors who service your home to build your contact list and track service history." |
+| Load error | "Could not load contractors. Refresh to try again." |
 | Visitor record section header | "Visitor Record Details" |
 | Vehicle number field label | "Vehicle Number" |
 | National ID field label | "National ID / Passport" |
@@ -662,8 +678,11 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Contractor detail — service history heading | "Service History" |
 | Log service record (from contractor detail) | "+ Log a service record" |
 | Empty service history | "No service records linked to this contractor yet." |
+| Contractor create/edit — secondary action | "Discard changes" |
 | Delete contractor confirmation | "Delete this contractor? This will remove [name] from your contacts. Service records linked to this contractor will remain but the contractor link will be cleared. This action cannot be undone." |
 | Delete contractor — type to confirm | Type "[contractor name]" to confirm |
+| Delete contractor — confirm button | "Delete Contractor" |
+| Delete contractor — keep button | "Keep Contractor" |
 | Error — save failed | "Could not save contractor. Check your connection and try again." |
 
 ### Service Records
@@ -674,14 +693,17 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Primary CTA | "Add Record" |
 | Empty state heading | "No service records yet" |
 | Empty state body | "Log a service record whenever work is done on your home to build your maintenance history." |
+| Load error | "Could not load records. Refresh to try again." |
 | Linked task dropdown — placeholder | "Not linked to a task" |
 | Linked contractor dropdown — placeholder | "No contractor" |
 | Cost field placeholder | "0.00" |
 | Cost field hint | "Leave blank if cost is unknown" |
 | Date field label | "Service Date" |
 | Notes field placeholder | "What was done, any observations..." |
+| Record create/edit — secondary action | "Discard changes" |
 | Delete record confirmation | "Delete this record? This will permanently remove this service record. This action cannot be undone." |
-| Delete record — confirmation method | Single "Delete" button — no type-to-confirm (records are less critical than homes/contractors) |
+| Delete record — confirmation method | Single "Delete Record" button — no type-to-confirm (records are less critical than homes/contractors) |
+| Delete record — keep button | "Keep Record" |
 | Error — save failed | "Could not save service record. Check your connection and try again." |
 
 ### Shared
@@ -689,9 +711,12 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Element | Copy |
 |---------|------|
 | Back link (all detail pages) | "← [Entity list name]" (e.g. "← Tasks", "← Contractors") |
-| Edit button | "Edit" |
-| Delete link | "Delete" |
-| Cancel (forms/modals) | "Cancel" |
+| Edit button (task context) | "Edit Task" |
+| Edit button (contractor context) | "Edit Contractor" |
+| Edit button (record context) | "Edit Record" |
+| Delete link (task context) | "Delete Task" |
+| Delete link (contractor context) | "Delete Contractor" |
+| Delete link (record context) | "Delete Record" |
 | Save (forms) | "Save [Entity]" (e.g. "Save Task", "Save Contractor", "Save Record") |
 | Loading — saving | "Saving…" |
 | Loading — deleting | "Deleting…" |
@@ -743,6 +768,7 @@ Phase 3 has three entity types. Each has its own CTA, empty state, and error var
 | Error announcements | `role="alert"` on FieldError and form-level error banners |
 | Modal focus trap | Focus constrained within modal when open; focus returns to trigger on close |
 | Modal close | ESC key closes modal |
+| Modal close button | `aria-label="Close"` on all modal close buttons |
 | Modal backdrop | Click outside modal card closes it |
 | Delete confirmation | `aria-disabled="true"` on delete button until type-to-confirm passes |
 | Status badges | Include visible text label, not icon-only |
@@ -781,4 +807,5 @@ No third-party component registries. All components hand-built from `.references
 
 *Phase: 03-core-domain*
 *UI-SPEC created: 2026-04-04*
+*UI-SPEC revised: 2026-04-04 — fixed blocking issues: copywriting (Cancel replaced), typography (8→4 sizes, 4→2 weights), spacing (form input padding and detail stripe corrected); applied recommendations (context-specific Edit/Delete labels, load error states, focal elements, modal aria-label)*
 *Sources: .references/tasks.html, .references/task-detail.html, .references/contractors.html, .references/records.html, .planning/phases/03-core-domain/03-CONTEXT.md, .planning/REQUIREMENTS.md, .planning/phases/01-foundation/01-UI-SPEC.md, app/globals.css, CLAUDE.md*
