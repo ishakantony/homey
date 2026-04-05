@@ -38,3 +38,6 @@ next-env.d.ts
 
 # Drizzle — track migration SQL but not internal metadata
 drizzle/meta/
+
+# playwright-cli
+.playwright-cli/
