@@ -91,7 +91,7 @@ npx tsx scripts/migrate.ts
 
 ## Verification
 
-All verification uses `psql` against the local Postgres (exposed on `localhost:5432` via Docker Compose).
+All verification queries run via `docker compose exec` against the `db` service (Postgres 17-Alpine). The `db` service connects as user `homey` to database `homey`.
 
 ### 1. Migration runs without errors
 
@@ -104,7 +104,7 @@ Must exit 0 with no errors.
 ### 2. Table shape matches schema
 
 ```bash
-psql postgresql://homey:homey@localhost:5432/homey -c "
+docker compose exec db psql -U homey -d homey -c "
   SELECT column_name, data_type, is_nullable
   FROM information_schema.columns
   WHERE table_name = 'tasks'
@@ -128,7 +128,7 @@ Expected columns:
 ### 3. Seed data is correct
 
 ```bash
-psql postgresql://homey:homey@localhost:5432/homey -c "
+docker compose exec db psql -U homey -d homey -c "
   SELECT 'users' AS entity, COUNT(*) FROM \"user\" WHERE email = 'demo@homey.local'
   UNION ALL
   SELECT 'homes', COUNT(*) FROM homes WHERE name = 'Our Home'
@@ -140,7 +140,7 @@ psql postgresql://homey:homey@localhost:5432/homey -c "
 Expected: 1 user, 1 home, 9 tasks.
 
 ```bash
-psql postgresql://homey:homey@localhost:5432/homey -c "
+docker compose exec db psql -U homey -d homey -c "
   SELECT
     COUNT(*) FILTER (WHERE next_due < CURRENT_DATE AND completed_at IS NULL) AS overdue,
     COUNT(*) FILTER (WHERE next_due = CURRENT_DATE AND completed_at IS NULL) AS due_today,
