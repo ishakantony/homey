@@ -1,6 +1,6 @@
 export * from "./auth-schema";
 
-import { pgTable, uuid, varchar, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
 export const homeTypeEnum = pgEnum("home_type", ["house", "apartment", "condo", "other"]);
@@ -26,3 +26,20 @@ export const tradeCategories = pgTable("trade_categories", {
   name: varchar("name", { length: 100 }).notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const tasks = pgTable("tasks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  homeId: uuid("home_id")
+    .notNull()
+    .references(() => homes.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 200 }).notNull(),
+  notes: text("notes"),
+  frequency: varchar("frequency", { length: 50 }),
+  nextDue: date("next_due"),
+  completedAt: timestamp("completed_at", { mode: "date" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type Task = typeof tasks.$inferSelect;
+export type NewTask = typeof tasks.$inferInsert;
