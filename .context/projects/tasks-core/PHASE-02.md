@@ -31,6 +31,8 @@ Two actions, both requiring auth + ownership verification:
 
 Validate `taskId` with zod (must be a valid UUID string).
 
+> **Zod v4 UUID caveat:** `z.string().uuid()` enforces strict RFC 4122 (versions 1-8 only). Seed data uses non-standard UUIDs (e.g. `a0000000-0000-0000-0000-000000000001`) where the version field is `0000`, which fails validation silently. Use a regex pattern instead: `z.string().regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/)`. Long-term fix: update seed data to use valid RFC 4122 v4 UUIDs.
+
 ### 2. Tasks Page — `app/(app)/tasks/page.tsx`
 
 **Data fetching** (in the Server Component):
@@ -131,6 +133,7 @@ The layout and card descriptions above are a **summary for human readers**. The 
 - **Animation**: Use the `fadeSlideUp` pattern from the mockup CSS for staggered section entrance
 - **Schema is read-only this phase** — if the `tasks` table schema doesn't match what's expected (missing columns, different types), stop and flag to the user. Do not create or modify migrations.
 - **Follow existing import patterns** — check how `app/(app)/layout.tsx` and `lib/actions/homes.ts` import auth, db, and cookies before writing new imports. Do not invent new import paths.
+- **Active home resolution must match layout:** The `homey_active_home` cookie is not guaranteed to be set (it's only written on explicit home creation or selection). Any code resolving the active home — pages or server actions — must use the same fallback chain as `app/(app)/layout.tsx`: cookie → sort by `lastUsedAt` → first home. Do not fail if the cookie is missing.
 
 ## Error Handling
 
